@@ -7,7 +7,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <!-- PeerJS untuk koneksi langsung HP <-> Laptop (tanpa server sendiri) -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
@@ -75,13 +74,13 @@
       100% { transform: translateY(-115vh) translateX(-18px) rotate(240deg) scale(1.15); opacity: 0; }
     }
 
-    /* MODE PICKER & REMOTE UI */
+    /* OVERLAY & MODE PICKER */
     .overlay-panel {
       position: fixed;
       inset: 0;
       z-index: 100;
       background:
-        radial-gradient(circle at 50% 20%, rgba(155, 28, 34, 0.45), transparent 55%),
+        radial-gradient(circle at 50% 18%, rgba(155, 28, 34, 0.48), transparent 56%),
         linear-gradient(160deg, var(--maroon-800), var(--maroon-950));
       display: flex;
       flex-direction: column;
@@ -95,38 +94,164 @@
 
     .mode-card {
       background: rgba(253, 247, 239, 0.08);
-      border: 1px solid rgba(217, 180, 91, 0.38);
-      border-radius: 22px;
+      border: 1px solid rgba(217, 180, 91, 0.4);
+      border-radius: 26px;
       padding: 36px 28px;
-      max-width: 440px;
+      max-width: 420px;
       width: 100%;
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(14px);
       box-shadow: var(--shadow-deep);
     }
 
     .mode-card h1 { font-size: 3rem; margin-bottom: 8px; }
-    .mode-card p { font-family: 'Poppins', sans-serif; font-size: 0.86rem; color: rgba(253, 247, 239, 0.82); margin-bottom: 24px; line-height: 1.6; }
-
-    .mode-buttons {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+    .mode-card p { font-family: 'Poppins', sans-serif; font-size: 0.85rem; color: rgba(253, 247, 239, 0.82); margin-bottom: 24px; line-height: 1.6; }
+    .mode-buttons { display: flex; flex-direction: column; gap: 12px; }
 
     .mode-input {
       width: 100%;
-      padding: 12px 16px;
+      padding: 13px 16px;
       border-radius: 999px;
       border: 1px solid rgba(217, 180, 91, 0.55);
-      background: rgba(36, 2, 4, 0.7);
+      background: rgba(36, 2, 4, 0.72);
       color: var(--cream);
       font-family: 'Poppins', sans-serif;
-      font-size: 1.1rem;
-      letter-spacing: 0.2em;
+      font-size: 1.15rem;
+      letter-spacing: 0.28em;
       text-align: center;
       outline: none;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
+
+    /* ELEGAN REMOTE CONTROLLER DI HP (BERTAHAP) */
+    .remote-shell {
+      max-width: 390px;
+      width: 100%;
+      background: linear-gradient(180deg, rgba(253, 247, 239, 0.12), rgba(253, 247, 239, 0.05));
+      border: 1px solid rgba(217, 180, 91, 0.45);
+      border-radius: 28px;
+      padding: 28px 24px 24px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .remote-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(253, 247, 239, 0.8);
+    }
+
+    .remote-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(20, 2, 3, 0.45);
+      border: 1px solid rgba(253, 247, 239, 0.14);
+    }
+
+    .remote-progress-bar {
+      width: 100%;
+      height: 5px;
+      background: rgba(253, 247, 239, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .remote-progress-fill {
+      height: 100%;
+      width: 14%;
+      background: linear-gradient(90deg, #b98d34, #f0d78c);
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .remote-stage-card {
+      background: rgba(24, 2, 4, 0.42);
+      border: 1px solid rgba(217, 180, 91, 0.28);
+      border-radius: 20px;
+      padding: 24px 18px;
+    }
+
+    .remote-stage-icon {
+      font-size: 2.4rem;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .remote-stage-title {
+      font-size: 2.15rem;
+      color: var(--cream);
+      margin-bottom: 6px;
+    }
+
+    .remote-stage-desc {
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      color: rgba(253, 247, 239, 0.78);
+    }
+
+    .remote-primary-btn {
+      width: 100%;
+      padding: 16px 20px;
+      border-radius: 18px;
+      border: none;
+      background: linear-gradient(135deg, #e7c979, #c4973b);
+      color: var(--maroon-950);
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.42);
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+
+    .remote-primary-btn:active {
+      transform: scale(0.96);
+      filter: brightness(0.95);
+    }
+
+    .remote-scroll-controls {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .remote-scroll-controls.show { display: grid; }
+
+    .remote-mini-btn {
+      padding: 11px 10px;
+      border-radius: 14px;
+      border: 1px solid rgba(253, 247, 239, 0.25);
+      background: rgba(253, 247, 239, 0.08);
+      color: var(--cream);
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.74rem;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .remote-mini-btn:active { transform: scale(0.95); background: rgba(217, 180, 91, 0.25); }
+
+    .remote-footer-nav {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+    }
+
+    .remote-footer-nav .remote-mini-btn { flex: 1; }
 
     .remote-badge {
       position: fixed;
@@ -151,47 +276,6 @@
     .remote-badge.show { display: inline-flex; }
     .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #e6b800; }
     .status-dot.connected { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
-
-    /* Remote Controller Grid (tampil hanya di HP) */
-    .remote-panel {
-      max-width: 420px;
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .remote-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .remote-btn {
-      font-family: 'Poppins', sans-serif;
-      font-size: 0.85rem;
-      font-weight: 500;
-      padding: 18px 12px;
-      border-radius: 16px;
-      border: 1.5px solid rgba(217, 180, 91, 0.45);
-      background: linear-gradient(180deg, var(--cream), var(--cream-warm));
-      color: var(--maroon-900);
-      cursor: pointer;
-      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
-      transition: transform 0.15s ease, background 0.15s ease;
-    }
-
-    .remote-btn:active {
-      transform: scale(0.95);
-      background: var(--gold);
-    }
-
-    .remote-btn.full { grid-column: span 2; }
-    .remote-btn.accent {
-      background: linear-gradient(135deg, var(--gold), #b98d34);
-      color: var(--maroon-950);
-      border-color: transparent;
-    }
 
     /* Top Bar */
     .top-bar {
@@ -218,15 +302,7 @@
       backdrop-filter: blur(8px);
     }
 
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: rgba(253, 247, 239, 0.3);
-      transition: all 0.3s ease;
-      cursor: pointer;
-    }
-
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(253, 247, 239, 0.3); transition: all 0.3s ease; cursor: pointer; }
     .dot.active { width: 22px; border-radius: 999px; background: var(--gold); }
 
     .btn {
@@ -248,34 +324,11 @@
       gap: 8px;
     }
 
-    .btn:hover {
-      background: var(--cream);
-      color: var(--maroon-900);
-      border-color: var(--cream);
-      transform: translateY(-2px);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
-    }
+    .btn:hover { background: var(--cream); color: var(--maroon-900); border-color: var(--cream); transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35); }
+    .btn-primary { background: linear-gradient(135deg, var(--gold), #b98d34); color: var(--maroon-950); border-color: transparent; font-weight: 500; }
+    .btn-primary:hover { background: linear-gradient(135deg, #e7c979, var(--gold)); color: var(--maroon-950); }
 
-    .btn-primary {
-      background: linear-gradient(135deg, var(--gold), #b98d34);
-      color: var(--maroon-950);
-      border-color: transparent;
-      font-weight: 500;
-    }
-
-    .btn-primary:hover {
-      background: linear-gradient(135deg, #e7c979, var(--gold));
-      color: var(--maroon-950);
-    }
-
-    .nav-row {
-      display: flex;
-      gap: 14px;
-      margin-top: 32px;
-      flex-wrap: wrap;
-      justify-content: center;
-      z-index: 5;
-    }
+    .nav-row { display: flex; gap: 14px; margin-top: 32px; flex-wrap: wrap; justify-content: center; z-index: 5; }
 
     .scene {
       display: none;
@@ -363,14 +416,16 @@
       padding: 40px 36px;
       border-radius: 14px;
       box-shadow: var(--shadow-deep);
-      max-height: 68vh;
+      max-height: 60vh;
       overflow-y: auto;
       line-height: 2;
       border-top: 6px solid var(--maroon-700);
+      scrollbar-width: thin;
+      scrollbar-color: rgba(122, 14, 20, 0.35) transparent;
     }
 
     .letter-paper h2 { font-size: 2.7rem; color: var(--maroon-800); margin-bottom: 14px; }
-    .letter-paper p { margin-bottom: 16px; font-size: 1.02rem; }
+    .letter-paper p { margin-bottom: 18px; font-size: 1.04rem; }
     .letter-sign { margin-top: 24px; text-align: right; font-size: 2rem; color: var(--maroon-700); }
 
     /* 4. MEMORIES */
@@ -489,7 +544,7 @@
 <body>
   <div class="ambient-layer" id="ambientLayer"></div>
 
-  <!-- PILIH MODE SAAT PERTAMA BUKA -->
+  <!-- PILIH MODE -->
   <div class="overlay-panel" id="modeOverlay">
     <div class="mode-card">
       <h1 class="script">Happy Anniversary</h1>
@@ -502,7 +557,7 @@
     </div>
   </div>
 
-  <!-- PANEL INPUT KODE DI HP -->
+  <!-- INPUT KODE DI HP -->
   <div class="overlay-panel hidden" id="remoteJoinOverlay">
     <div class="mode-card">
       <h1 class="script">Remote HP</h1>
@@ -516,22 +571,38 @@
     </div>
   </div>
 
-  <!-- PANEL TOMBOL REMOTE DI HP (HANYA UNTUK MENCET FITUR) -->
+  <!-- PANEL REMOTE ELEGAN & BERTAHAP DI HP -->
   <div class="overlay-panel hidden" id="remoteControlOverlay">
-    <div class="remote-panel">
-      <h2 class="script" style="font-size:2.6rem;">Remote Control</h2>
-      <p class="sans" id="remoteActiveStatus" style="font-size:0.8rem;color:#4ade80;">● Terhubung ke Laptop</p>
-      <div class="remote-grid">
-        <button class="remote-btn full accent" data-remote-action="openEnvelope" type="button">💌 Buka Amplop</button>
-        <button class="remote-btn" data-remote-go="scene-hub" type="button">🎁 Gifts Menu</button>
-        <button class="remote-btn" data-remote-go="scene-message" type="button">📜 Message</button>
-        <button class="remote-btn" data-remote-go="scene-memories" type="button">📸 Memories</button>
-        <button class="remote-btn" data-remote-go="scene-flowers" type="button">🌹 Flowers</button>
-        <button class="remote-btn" data-remote-go="scene-song" type="button">🎵 Song</button>
-        <button class="remote-btn" data-remote-go="scene-finale" type="button">✨ Finale</button>
-        <button class="remote-btn" data-remote-action="toggleAudio" type="button">♪ Musik On/Off</button>
-        <button class="remote-btn" data-remote-action="printLetter" type="button">🖨 Print Surat</button>
-        <button class="remote-btn full" data-remote-go="scene-gate" type="button">↻ Ulang dari Awal</button>
+    <div class="remote-shell">
+      <div class="remote-top">
+        <span id="remoteStepCounter">Langkah 1 / 7</span>
+        <span class="remote-status-pill">
+          <span class="status-dot connected" id="remoteConnDot"></span>
+          <span id="remoteConnText">Terhubung</span>
+        </span>
+      </div>
+
+      <div class="remote-progress-bar">
+        <div class="remote-progress-fill" id="remoteProgressFill"></div>
+      </div>
+
+      <div class="remote-stage-card">
+        <span class="remote-stage-icon" id="remoteStageIcon">💌</span>
+        <h2 class="script remote-stage-title" id="remoteStageTitle">Pembukaan</h2>
+        <p class="remote-stage-desc" id="remoteStageDesc">Layar laptop sedang menampilkan amplop. Tekan tombol di bawah untuk membukanya.</p>
+      </div>
+
+      <button class="remote-primary-btn" id="remoteNextBtn" type="button">Buka Amplop →</button>
+
+      <!-- Muncul otomatis hanya di tahap Message -->
+      <div class="remote-scroll-controls" id="remoteScrollControls">
+        <button class="remote-mini-btn" id="remotePauseScrollBtn" type="button">⏸ Jeda Scroll</button>
+        <button class="remote-mini-btn" id="remoteReplayScrollBtn" type="button">↻ Scroll dari Atas</button>
+      </div>
+
+      <div class="remote-footer-nav">
+        <button class="remote-mini-btn" id="remotePrevBtn" type="button">← Sebelumnya</button>
+        <button class="remote-mini-btn" id="remoteAudioBtn" type="button">♪ Musik</button>
       </div>
     </div>
   </div>
@@ -611,7 +682,7 @@
     </div>
   </section>
 
-  <!-- 3. MESSAGE -->
+  <!-- 3. MESSAGE (AUTO-SCROLL) -->
   <section class="scene" id="scene-message">
     <div class="message-layout">
       <figure class="polaroid" style="transform: rotate(-3deg);">
@@ -619,7 +690,7 @@
         <figcaption class="polaroid-caption" id="messageCaption">My favorite person</figcaption>
       </figure>
 
-      <article class="letter-paper">
+      <article class="letter-paper" id="letterPaper">
         <h2 class="script" id="letterHeading">Dear Love,</h2>
         <div id="letterBody"></div>
         <div class="script letter-sign" id="letterSign">Yours always</div>
@@ -798,7 +869,9 @@
         paragraphs: [
           "Terima kasih sudah selalu ada, menemani hari-hari biasa sampai jadi terasa spesial.",
           "Walau kadang jarak atau kesibukan bikin kita cuma bisa ketemu sebentar, setiap cerita bareng kamu selalu jadi bagian favoritku.",
-          "Semoga di tahun-tahun berikutnya kita tetap bisa jalan bareng, tumbuh bareng, dan bikin lebih banyak kenangan indah lagi."
+          "Aku masih ingat betapa sederhananya momen pertama kita ngobrol lama tanpa sadar waktu. Dari hal-hal kecil seperti itu, semuanya berubah jadi kenangan yang selalu pengin aku ulang.",
+          "Semoga di tahun-tahun berikutnya kita tetap bisa jalan bareng, tumbuh bareng, saling mengerti saat lelah, dan merayakan setiap hal baik sekecil apa pun.",
+          "Kalau nanti ada hari yang berat, ingat ya, kamu selalu punya tempat untuk pulang dan bercerita."
         ]
       },
       memories: {
@@ -835,6 +908,16 @@
       "scene-finale"
     ];
 
+    const REMOTE_STEPS = [
+      { scene: "scene-gate", icon: "💌", title: "Pembukaan", desc: "Layar laptop menampilkan amplop. Tekan tombol di bawah untuk membukanya.", nextLabel: "Buka Amplop →", nextAction: "openEnvelope" },
+      { scene: "scene-hub", icon: "🎁", title: "Gifts Menu", desc: "Tiga kado sudah muncul di laptop. Lanjut ke surat spesial terlebih dahulu.", nextLabel: "Buka Message →" },
+      { scene: "scene-message", icon: "📜", title: "Message", desc: "Laptop otomatis scroll surat perlahan mengikuti tulisan. Gunakan kontrol di bawah jika perlu.", nextLabel: "Lanjut ke Memories →" },
+      { scene: "scene-memories", icon: "📸", title: "Memories", desc: "Menampilkan koleksi foto & cerita kenangan kalian berdua.", nextLabel: "Lanjut ke Flowers →" },
+      { scene: "scene-flowers", icon: "🌹", title: "Flowers", desc: "Animasi buket mawar merah & putih sedang mekar di layar laptop.", nextLabel: "Putar Song →" },
+      { scene: "scene-song", icon: "🎵", title: "Song for You", desc: "Lagu spesial ditampilkan di laptop. Tekan lanjut untuk penutup.", nextLabel: "Tampilkan Finale →" },
+      { scene: "scene-finale", icon: "✨", title: "Finale", desc: "Halaman penutup Happy Anniversary sedang tampil di laptop.", nextLabel: "↻ Ulang dari Awal" }
+    ];
+
     document.getElementById("gateTitle").textContent = CONFIG.gateTitle;
     document.getElementById("messagePhoto").src = CONFIG.message.photo;
     document.getElementById("messageCaption").textContent = CONFIG.message.caption;
@@ -864,7 +947,50 @@
       indicator.appendChild(dot);
     });
 
+    // AUTO-SCROLL SURAT (MESSAGE) DI LAPTOP
+    const letterPaper = document.getElementById("letterPaper");
+    let scrollRafId = null;
+    let scrollDelayTimer = null;
+    let isScrollPaused = false;
+    let scrollFloatPos = 0;
+
+    function stopLetterAutoScroll() {
+      if (scrollDelayTimer) {
+        clearTimeout(scrollDelayTimer);
+        scrollDelayTimer = null;
+      }
+      if (scrollRafId) {
+        cancelAnimationFrame(scrollRafId);
+        scrollRafId = null;
+      }
+    }
+
+    function startLetterAutoScroll(resetTop = true) {
+      stopLetterAutoScroll();
+      isScrollPaused = false;
+      if (!letterPaper) return;
+      if (resetTop) {
+        letterPaper.scrollTop = 0;
+        scrollFloatPos = 0;
+      } else {
+        scrollFloatPos = letterPaper.scrollTop;
+      }
+      scrollDelayTimer = setTimeout(() => {
+        const speedPerFrame = 0.48; // kecepatan baca halus
+        function tick() {
+          if (isScrollPaused) return;
+          const maxScroll = letterPaper.scrollHeight - letterPaper.clientHeight;
+          if (maxScroll <= 0 || scrollFloatPos >= maxScroll) return;
+          scrollFloatPos += speedPerFrame;
+          letterPaper.scrollTop = scrollFloatPos;
+          scrollRafId = requestAnimationFrame(tick);
+        }
+        scrollRafId = requestAnimationFrame(tick);
+      }, resetTop ? 1000 : 120);
+    }
+
     function showScene(id) {
+      stopLetterAutoScroll();
       document.querySelectorAll(".scene").forEach(s => s.classList.remove("active"));
       const target = document.getElementById(id);
       if (!target) return;
@@ -873,6 +999,9 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
       const activeIdx = SCENE_ORDER.indexOf(id);
       indicator.querySelectorAll(".dot").forEach((d, i) => d.classList.toggle("active", i === activeIdx));
+      if (id === "scene-message") {
+        startLetterAutoScroll(true);
+      }
       try { localStorage.setItem("anniversary_last_scene", id); } catch (_) {}
     }
 
@@ -926,7 +1055,7 @@
     audioToggle.addEventListener("click", toggleAudio);
 
     // =========================================================================
-    // KONEKSI REMOTE HP -> LAPTOP (PeerJS)
+    // KONEKSI REMOTE HP -> LAPTOP (PeerJS, Bertahap & Auto-Scroll)
     // =========================================================================
     const modeOverlay = document.getElementById("modeOverlay");
     const remoteJoinOverlay = document.getElementById("remoteJoinOverlay");
@@ -937,9 +1066,44 @@
     const roomCodeInput = document.getElementById("roomCodeInput");
     const remoteJoinStatus = document.getElementById("remoteJoinStatus");
 
+    const remoteStepCounter = document.getElementById("remoteStepCounter");
+    const remoteProgressFill = document.getElementById("remoteProgressFill");
+    const remoteStageIcon = document.getElementById("remoteStageIcon");
+    const remoteStageTitle = document.getElementById("remoteStageTitle");
+    const remoteStageDesc = document.getElementById("remoteStageDesc");
+    const remoteNextBtn = document.getElementById("remoteNextBtn");
+    const remotePrevBtn = document.getElementById("remotePrevBtn");
+    const remoteScrollControls = document.getElementById("remoteScrollControls");
+    const remotePauseScrollBtn = document.getElementById("remotePauseScrollBtn");
+    const remoteReplayScrollBtn = document.getElementById("remoteReplayScrollBtn");
+
     let peer = null;
     let activeConn = null;
+    let currentRemoteStep = 0;
+    let remoteScrollPaused = false;
     const PEER_PREFIX = "anniv-adam-";
+
+    function renderRemoteStep() {
+      const step = REMOTE_STEPS[currentRemoteStep];
+      remoteStepCounter.textContent = `Langkah ${currentRemoteStep + 1} / ${REMOTE_STEPS.length}`;
+      remoteProgressFill.style.width = `${((currentRemoteStep + 1) / REMOTE_STEPS.length) * 100}%`;
+      remoteStageIcon.textContent = step.icon;
+      remoteStageTitle.textContent = step.title;
+      remoteStageDesc.textContent = step.desc;
+      remoteNextBtn.textContent = step.nextLabel;
+      remotePrevBtn.style.visibility = currentRemoteStep === 0 ? "hidden" : "visible";
+      remoteScrollControls.classList.toggle("show", step.scene === "scene-message");
+      if (step.scene === "scene-message") {
+        remoteScrollPaused = false;
+        remotePauseScrollBtn.textContent = "⏸ Jeda Scroll";
+      }
+    }
+
+    function sendRemoteCommand(payload) {
+      if (activeConn && activeConn.open) {
+        activeConn.send(payload);
+      }
+    }
 
     document.getElementById("chooseSoloBtn").addEventListener("click", () => {
       modeOverlay.classList.add("hidden");
@@ -964,9 +1128,16 @@
           if (data.type === "action") {
             if (data.action === "openEnvelope") triggerOpenEnvelope();
             if (data.action === "toggleAudio") toggleAudio();
-            if (data.action === "printLetter") {
-              showScene("scene-message");
-              setTimeout(() => window.print(), 350);
+            if (data.action === "toggleScroll") {
+              if (isScrollPaused) {
+                startLetterAutoScroll(false);
+              } else {
+                isScrollPaused = true;
+                stopLetterAutoScroll();
+              }
+            }
+            if (data.action === "replayScroll") {
+              startLetterAutoScroll(true);
             }
           }
         });
@@ -1004,10 +1175,12 @@
         conn.on("open", () => {
           remoteJoinOverlay.classList.add("hidden");
           remoteControlOverlay.classList.remove("hidden");
+          currentRemoteStep = 0;
+          renderRemoteStep();
         });
         conn.on("close", () => {
-          document.getElementById("remoteActiveStatus").textContent = "● Koneksi terputus";
-          document.getElementById("remoteActiveStatus").style.color = "#f87171";
+          document.getElementById("remoteConnText").textContent = "Terputus";
+          document.getElementById("remoteConnDot").classList.remove("connected");
         });
       });
       peer.on("error", () => {
@@ -1015,20 +1188,43 @@
       });
     });
 
-    document.querySelectorAll("[data-remote-go]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        if (activeConn && activeConn.open) {
-          activeConn.send({ type: "go", scene: btn.dataset.remoteGo });
-        }
-      });
+    remoteNextBtn.addEventListener("click", () => {
+      const step = REMOTE_STEPS[currentRemoteStep];
+      if (step.nextAction === "openEnvelope") {
+        sendRemoteCommand({ type: "action", action: "openEnvelope" });
+        currentRemoteStep = 1;
+      } else if (currentRemoteStep < REMOTE_STEPS.length - 1) {
+        currentRemoteStep += 1;
+        sendRemoteCommand({ type: "go", scene: REMOTE_STEPS[currentRemoteStep].scene });
+      } else {
+        currentRemoteStep = 0;
+        sendRemoteCommand({ type: "go", scene: REMOTE_STEPS[0].scene });
+      }
+      renderRemoteStep();
     });
 
-    document.querySelectorAll("[data-remote-action]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        if (activeConn && activeConn.open) {
-          activeConn.send({ type: "action", action: btn.dataset.remoteAction });
-        }
-      });
+    remotePrevBtn.addEventListener("click", () => {
+      if (currentRemoteStep > 0) {
+        currentRemoteStep -= 1;
+        sendRemoteCommand({ type: "go", scene: REMOTE_STEPS[currentRemoteStep].scene });
+        renderRemoteStep();
+      }
+    });
+
+    remotePauseScrollBtn.addEventListener("click", () => {
+      remoteScrollPaused = !remoteScrollPaused;
+      remotePauseScrollBtn.textContent = remoteScrollPaused ? "▶ Lanjut Scroll" : "⏸ Jeda Scroll";
+      sendRemoteCommand({ type: "action", action: "toggleScroll" });
+    });
+
+    remoteReplayScrollBtn.addEventListener("click", () => {
+      remoteScrollPaused = false;
+      remotePauseScrollBtn.textContent = "⏸ Jeda Scroll";
+      sendRemoteCommand({ type: "action", action: "replayScroll" });
+    });
+
+    document.getElementById("remoteAudioBtn").addEventListener("click", () => {
+      sendRemoteCommand({ type: "action", action: "toggleAudio" });
     });
   </script>
 </body>
