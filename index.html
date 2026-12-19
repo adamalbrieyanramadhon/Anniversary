@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Anniversary, Love!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <!-- PeerJS untuk koneksi langsung HP <-> Laptop (tanpa server sendiri) -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    :root {
+      --maroon-950: #240204;
+      --maroon-900: #3d0407;
+      --maroon-800: #5a080c;
+      --maroon-700: #7a0e14;
+      --cream: #fdf7ef;
+      --cream-warm: #f5e9da;
+      --paper-ink: #381214;
+      --gold: #d9b45b;
+      --gold-soft: rgba(217, 180, 91, 0.35);
+      --shadow-deep: 0 26px 60px rgba(0, 0, 0, 0.55);
+      --shadow-soft: 0 14px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Playfair Display', Georgia, serif;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(180, 42, 52, 0.35), transparent 45%),
+        radial-gradient(circle at 80% 90%, rgba(122, 14, 20, 0.45), transparent 50%),
+        linear-gradient(160deg, var(--maroon-800), var(--maroon-900) 48%, var(--maroon-950));
+      color: var(--cream);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+      background-size: 24px 24px;
+      z-index: 0;
+    }
+
+    .script { font-family: 'Great Vibes', cursive; font-weight: 400; line-height: 1.15; }
+    .sans { font-family: 'Poppins', sans-serif; }
+
+    /* Ambient particles */
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .ambient-particle {
+      position: absolute;
+      bottom: -30px;
+      opacity: 0;
+      animation: floatUp linear forwards;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25));
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) translateX(0) rotate(0deg) scale(0.75); opacity: 0; }
+      15% { opacity: 0.72; }
+      50% { transform: translateY(-55vh) translateX(18px) rotate(120deg) scale(1); }
+      100% { transform: translateY(-115vh) translateX(-18px) rotate(240deg) scale(1.15); opacity: 0; }
+    }
+
+    /* MODE PICKER & REMOTE UI */
+    .overlay-panel {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background:
+        radial-gradient(circle at 50% 20%, rgba(155, 28, 34, 0.45), transparent 55%),
+        linear-gradient(160deg, var(--maroon-800), var(--maroon-950));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .overlay-panel.hidden { display: none; }
+
+    .mode-card {
+      background: rgba(253, 247, 239, 0.08);
+      border: 1px solid rgba(217, 180, 91, 0.38);
+      border-radius: 22px;
+      padding: 36px 28px;
+      max-width: 440px;
+      width: 100%;
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow-deep);
+    }
+
+    .mode-card h1 { font-size: 3rem; margin-bottom: 8px; }
+    .mode-card p { font-family: 'Poppins', sans-serif; font-size: 0.86rem; color: rgba(253, 247, 239, 0.82); margin-bottom: 24px; line-height: 1.6; }
+
+    .mode-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mode-input {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(217, 180, 91, 0.55);
+      background: rgba(36, 2, 4, 0.7);
+      color: var(--cream);
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.1rem;
+      letter-spacing: 0.2em;
+      text-align: center;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .remote-badge {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 65;
+      background: rgba(36, 2, 4, 0.78);
+      border: 1px solid rgba(217, 180, 91, 0.45);
+      color: var(--cream);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .remote-badge.show { display: inline-flex; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #e6b800; }
+    .status-dot.connected { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+
+    /* Remote Controller Grid (tampil hanya di HP) */
+    .remote-panel {
+      max-width: 420px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .remote-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .remote-btn {
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 18px 12px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(217, 180, 91, 0.45);
+      background: linear-gradient(180deg, var(--cream), var(--cream-warm));
+      color: var(--maroon-900);
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .remote-btn:active {
+      transform: scale(0.95);
+      background: var(--gold);
+    }
+
+    .remote-btn.full { grid-column: span 2; }
+    .remote-btn.accent {
+      background: linear-gradient(135deg, var(--gold), #b98d34);
+      color: var(--maroon-950);
+      border-color: transparent;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      position: fixed;
+      top: 16px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 60;
+      pointer-events: none;
+    }
+
+    .top-bar > * { pointer-events: auto; }
+
+    .scene-indicator {
+      display: flex;
+      gap: 8px;
+      background: rgba(36, 2, 4, 0.55);
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(253, 247, 239, 0.2);
+      backdrop-filter: blur(8px);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(253, 247, 239, 0.3);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .dot.active { width: 22px; border-radius: 999px; background: var(--gold); }
+
+    .btn {
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 10px 24px;
+      border-radius: 999px;
+      border: 1px solid rgba(253, 247, 239, 0.45);
+      background: rgba(36, 2, 4, 0.6);
+      color: var(--cream);
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:hover {
+      background: var(--cream);
+      color: var(--maroon-900);
+      border-color: var(--cream);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold), #b98d34);
+      color: var(--maroon-950);
+      border-color: transparent;
+      font-weight: 500;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #e7c979, var(--gold));
+      color: var(--maroon-950);
+    }
+
+    .nav-row {
+      display: flex;
+      gap: 14px;
+      margin-top: 32px;
+      flex-wrap: wrap;
+      justify-content: center;
+      z-index: 5;
+    }
+
+    .scene {
+      display: none;
+      min-height: 100vh;
+      width: 100%;
+      padding: 84px 20px 80px;
+      position: relative;
+      z-index: 2;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: sceneEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .scene.active { display: flex; }
+
+    @keyframes sceneEnter {
+      from { opacity: 0; transform: translateY(18px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* 1. GATE / ENVELOPE */
+    .gate-ornament { width: 140px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin-bottom: 16px; opacity: 0.85; }
+    .gate-title { font-size: clamp(3rem, 8vw, 5.4rem); text-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); text-align: center; margin-bottom: 8px; }
+    .gate-sub { font-family: 'Poppins', sans-serif; font-size: 0.88rem; letter-spacing: 0.16em; text-transform: lowercase; color: rgba(253, 247, 239, 0.78); margin-bottom: 42px; text-align: center; }
+
+    .envelope-stage { perspective: 1100px; }
+    .envelope-wrap { position: relative; width: min(360px, 86vw); height: 235px; cursor: pointer; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); transform-style: preserve-3d; }
+    .envelope-wrap:hover { transform: translateY(-8px) scale(1.03); }
+    .envelope-shadow { position: absolute; left: 10%; right: 10%; bottom: -18px; height: 24px; background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55), transparent 72%); filter: blur(4px); }
+    .envelope-back { position: absolute; inset: 0; background: linear-gradient(155deg, #6e0d12, #430407); border-radius: 10px; border: 1px solid rgba(255, 226, 226, 0.18); box-shadow: var(--shadow-deep); }
+    .envelope-letter { position: absolute; left: 18px; right: 18px; bottom: 14px; height: 170px; background: var(--cream); border-radius: 6px; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--maroon-800); box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.18); border: 1px solid var(--gold-soft); transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.2s; }
+    .envelope-letter .script { font-size: 2.3rem; }
+    .envelope-letter small { font-family: 'Poppins', sans-serif; font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: #8b5659; margin-top: 4px; }
+    .envelope-pocket { position: absolute; inset: 0; background: linear-gradient(180deg, #7c1015 0%, #58070b 100%); clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%); border-radius: 10px; z-index: 3; border-top: 1px solid rgba(255, 230, 230, 0.16); }
+    .envelope-flap { position: absolute; inset: 0; background: linear-gradient(180deg, #9c1a20, #6f0d12); clip-path: polygon(0 0, 100% 0, 50% 58%); transform-origin: top center; transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1); z-index: 4; border-radius: 10px 10px 0 0; }
+    .wax-seal { position: absolute; top: 56%; left: 50%; transform: translate(-50%, -50%); width: 68px; height: 68px; border-radius: 50%; background: radial-gradient(circle at 32% 28%, #d43740, #6d0b10 72%); border: 2px solid var(--gold); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), inset 0 2px 6px rgba(255, 220, 220, 0.3); display: flex; align-items: center; justify-content: center; color: var(--gold); font-size: 1.5rem; z-index: 5; animation: pulseSeal 2.6s ease-in-out infinite; transition: opacity 0.3s ease, transform 0.3s ease; }
+
+    @keyframes pulseSeal {
+      0%, 100% { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), 0 0 0 0 rgba(217, 180, 91, 0.45); }
+      50% { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), 0 0 0 12px rgba(217, 180, 91, 0); }
+    }
+
+    .envelope-wrap.opening .wax-seal { opacity: 0; animation: none; transform: translate(-50%, -50%) scale(0.65); }
+    .envelope-wrap.opening .envelope-flap { transform: rotateX(180deg); z-index: 1; }
+    .envelope-wrap.opening .envelope-letter { transform: translateY(-92px); }
+
+    /* 2. HUB */
+    .section-title { font-size: clamp(2.8rem, 6.5vw, 4.6rem); text-align: center; text-shadow: 0 6px 24px rgba(0, 0, 0, 0.42); margin-bottom: 6px; }
+    .section-sub { font-family: 'Poppins', sans-serif; font-size: 0.88rem; letter-spacing: 0.08em; color: rgba(253, 247, 239, 0.74); margin-bottom: 40px; text-align: center; }
+
+    .gifts-grid { display: grid; grid-template-columns: repeat(3, minmax(210px, 255px)); gap: 26px; max-width: 860px; width: 100%; }
+
+    .gift-card {
+      background: linear-gradient(180deg, var(--cream), var(--cream-warm));
+      color: var(--paper-ink);
+      border-radius: 18px;
+      padding: 34px 22px 28px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-soft);
+      border: 1.5px solid rgba(217, 180, 91, 0.4);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+
+    .gift-card::after { content: 'Open →'; display: inline-block; margin-top: 16px; font-family: 'Poppins', sans-serif; font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--maroon-700); border-bottom: 1px solid transparent; transition: border-color 0.25s ease; }
+    .gift-card:hover { transform: translateY(-10px) rotate(-1deg); box-shadow: 0 26px 48px rgba(0, 0, 0, 0.45); border-color: var(--gold); }
+    .gift-card:hover::after { border-color: var(--maroon-700); }
+    .gift-svg { width: 68px; height: 68px; margin: 0 auto 16px; display: block; }
+    .gift-card h3 { font-size: 2.15rem; color: var(--maroon-800); margin-bottom: 6px; }
+    .gift-card p { font-family: 'Poppins', sans-serif; font-size: 0.8rem; color: #70474a; line-height: 1.5; }
+
+    /* 3. MESSAGE */
+    .message-layout { display: grid; grid-template-columns: 320px 1fr; gap: 38px; max-width: 960px; width: 100%; align-items: center; }
+
+    .polaroid { background: #fff; padding: 12px 12px 42px; border-radius: 3px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45); color: var(--paper-ink); text-align: center; position: relative; transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+    .polaroid::before { content: ''; position: absolute; top: -12px; left: 50%; transform: translateX(-50%) rotate(-2deg); width: 84px; height: 22px; background: rgba(245, 226, 186, 0.78); border-left: 1px dashed rgba(120, 80, 40, 0.22); border-right: 1px dashed rgba(120, 80, 40, 0.22); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14); }
+    .polaroid:hover { transform: rotate(0deg) scale(1.035) !important; z-index: 4; }
+    .polaroid img { width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block; background: #e9d9c8; }
+    .polaroid-caption { font-family: 'Great Vibes', cursive; font-size: 1.65rem; color: var(--maroon-800); margin-top: 12px; }
+
+    .letter-paper {
+      background: repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, rgba(122, 14, 20, 0.06) 32px), var(--cream);
+      color: var(--paper-ink);
+      padding: 40px 36px;
+      border-radius: 14px;
+      box-shadow: var(--shadow-deep);
+      max-height: 68vh;
+      overflow-y: auto;
+      line-height: 2;
+      border-top: 6px solid var(--maroon-700);
+    }
+
+    .letter-paper h2 { font-size: 2.7rem; color: var(--maroon-800); margin-bottom: 14px; }
+    .letter-paper p { margin-bottom: 16px; font-size: 1.02rem; }
+    .letter-sign { margin-top: 24px; text-align: right; font-size: 2rem; color: var(--maroon-700); }
+
+    /* 4. MEMORIES */
+    .memories-wrap { max-width: 1020px; width: 100%; }
+    .memories-top { display: grid; grid-template-columns: 215px 1fr; gap: 30px; align-items: start; margin-bottom: 46px; }
+    .filmstrip { background: #17090a; padding: 14px 12px; border-radius: 10px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow-deep); border-left: 7px dashed rgba(253, 247, 239, 0.3); border-right: 7px dashed rgba(253, 247, 239, 0.3); }
+    .filmstrip img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 3px; transition: transform 0.3s ease; }
+    .filmstrip img:hover { transform: scale(1.04); }
+    .memory-story-card { background: var(--cream); color: var(--paper-ink); padding: 34px 32px; border-radius: 16px; box-shadow: var(--shadow-soft); border: 1px solid var(--gold-soft); line-height: 1.85; }
+    .memory-story-card h3 { font-size: 2.25rem; color: var(--maroon-800); margin-bottom: 10px; }
+
+    .collage-stage { position: relative; padding: 20px 8px 10px; }
+    .collage-connector { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; opacity: 0.55; }
+    .collage-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; position: relative; z-index: 1; }
+    .collage-grid .polaroid:nth-child(1) { transform: rotate(-3deg); }
+    .collage-grid .polaroid:nth-child(2) { transform: rotate(2.5deg) translateY(18px); }
+    .collage-grid .polaroid:nth-child(3) { transform: rotate(-2deg) translateY(-4px); }
+
+    /* 5. FLOWERS + ANIMATED RED & WHITE ROSES + VINYL */
+    .gingham-frame {
+      max-width: 980px;
+      width: 100%;
+      padding: 24px;
+      border-radius: 22px;
+      background-color: var(--cream-warm);
+      background-image: linear-gradient(90deg, rgba(122, 14, 20, 0.2) 50%, transparent 50%), linear-gradient(rgba(122, 14, 20, 0.2) 50%, transparent 50%);
+      background-size: 38px 38px;
+      box-shadow: var(--shadow-deep);
+    }
+
+    .flowers-inner {
+      background: var(--cream);
+      color: var(--paper-ink);
+      border-radius: 14px;
+      padding: 36px;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 0.9fr;
+      gap: 28px;
+      align-items: center;
+      border: 1px solid var(--gold-soft);
+    }
+
+    .bouquet-box { display: flex; justify-content: center; align-items: center; padding: 4px; }
+    .rose-bouquet-svg { width: 100%; max-width: 240px; height: auto; overflow: visible; filter: drop-shadow(0 12px 24px rgba(56, 18, 20, 0.16)); }
+
+    .rose-stem { stroke-dasharray: 180; stroke-dashoffset: 180; }
+    .rose-leaf-anim, .rose-bloom-anim { transform: scale(0); opacity: 0; }
+    .rose-sparkle-anim { opacity: 0; }
+
+    .scene.active .rose-stem { animation: drawRoseStem 0.95s ease forwards; }
+    .scene.active .stem-a { animation-delay: 0.05s; }
+    .scene.active .stem-b { animation-delay: 0.18s; }
+    .scene.active .stem-c { animation-delay: 0.3s; }
+    .scene.active .stem-d { animation-delay: 0.42s; }
+
+    .scene.active .rose-leaf-anim { animation: popRoseScale 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; animation-delay: 0.52s; }
+    .scene.active .rose-bloom-anim { animation: bloomRoseScale 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .scene.active .bloom-r1 { animation-delay: 0.65s; }
+    .scene.active .bloom-w1 { animation-delay: 0.8s; }
+    .scene.active .bloom-w2 { animation-delay: 0.95s; }
+    .scene.active .bloom-r2 { animation-delay: 1.08s; }
+    .scene.active .bloom-r3 { animation-delay: 1.2s; }
+    .scene.active .rose-sparkle-anim { animation: twinkleRose 2.2s ease-in-out infinite; animation-delay: 1.3s; }
+
+    @keyframes drawRoseStem { to { stroke-dashoffset: 0; } }
+    @keyframes popRoseScale { to { transform: scale(1); opacity: 1; } }
+    @keyframes bloomRoseScale { 0% { transform: scale(0); opacity: 0; } 75% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes twinkleRose { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+
+    .bouquet-note h2 { font-size: 2.6rem; color: var(--maroon-800); margin-bottom: 12px; }
+    .bouquet-note p { line-height: 1.8; margin-bottom: 14px; }
+
+    .vinyl-area { display: flex; flex-direction: column; align-items: center; gap: 12px; cursor: pointer; }
+    .vinyl-deck { position: relative; width: 196px; height: 196px; display: flex; align-items: center; justify-content: center; }
+    .vinyl-disc { width: 176px; height: 176px; border-radius: 50%; background: repeating-radial-gradient(circle at center, rgba(255, 255, 255, 0.05) 0 1px, transparent 2px 5px), radial-gradient(circle at center, var(--cream) 0 10px, var(--maroon-700) 10px 36px, #171717 37px 100%); box-shadow: 0 16px 34px rgba(0, 0, 0, 0.45); border: 4px solid #2b2b2b; animation: spin 7s linear infinite; transition: transform 0.3s ease; }
+    .vinyl-area:hover .vinyl-disc { transform: scale(1.06); }
+    .tonearm { position: absolute; top: 8px; right: 2px; width: 64px; height: 5px; background: linear-gradient(90deg, #b8b8b8, #707070); border-radius: 4px; transform-origin: right center; transform: rotate(32deg); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35); z-index: 3; }
+
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .vinyl-cta { font-family: 'Poppins', sans-serif; font-size: 0.76rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cream); background: var(--maroon-800); padding: 8px 18px; border-radius: 999px; font-weight: 500; box-shadow: 0 6px 16px rgba(90, 8, 12, 0.35); }
+
+    /* 6. SONG */
+    .song-card { max-width: 800px; width: 100%; background: var(--cream); color: var(--paper-ink); border-radius: 18px; padding: 32px; box-shadow: var(--shadow-deep); text-align: center; border: 1px solid var(--gold-soft); }
+    .song-card h2 { font-size: 2.9rem; color: var(--maroon-800); margin-bottom: 18px; }
+    .video-frame { width: 100%; aspect-ratio: 16/9; border-radius: 12px; overflow: hidden; background: #17090a; margin-bottom: 16px; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3); }
+    .video-frame iframe { width: 100%; height: 100%; border: 0; }
+    .song-note { font-size: 0.92rem; color: #6b4144; }
+
+    /* 7. FINALE */
+    .finale-scene { background-size: cover; background-position: center; text-align: center; padding: 40px 20px; }
+    .finale-scene::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(36, 2, 4, 0.58), rgba(20, 2, 3, 0.78)); z-index: 1; }
+    .finale-content { position: relative; z-index: 3; max-width: 740px; }
+    .finale-content h1 { font-size: clamp(2.8rem, 8.5vw, 5.4rem); letter-spacing: 0.1em; margin-bottom: 16px; text-shadow: 0 10px 34px rgba(0, 0, 0, 0.7); }
+    .finale-content p { font-size: 1.12rem; line-height: 1.85; color: rgba(253, 247, 239, 0.92); }
+
+    @media print {
+      .top-bar, .ambient-layer, .nav-row, .vinyl-area, .remote-badge, .overlay-panel { display: none !important; }
+      body { background: #fff; color: #222; }
+      .scene { display: none !important; }
+      #scene-message { display: flex !important; padding: 0; }
+      .letter-paper { max-height: none; overflow: visible; box-shadow: none; }
+    }
+
+    @media (max-width: 860px) {
+      .gifts-grid { grid-template-columns: 1fr; max-width: 330px; }
+      .message-layout, .memories-top, .flowers-inner { grid-template-columns: 1fr; }
+      .filmstrip { flex-direction: row; overflow-x: auto; }
+      .filmstrip img { width: 145px; flex-shrink: 0; }
+      .collage-connector { display: none; }
+      .collage-grid { grid-template-columns: 1fr; max-width: 290px; margin: 0 auto; }
+      .collage-grid .polaroid:nth-child(n) { transform: rotate(-1.5deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-layer" id="ambientLayer"></div>
+
+  <!-- PILIH MODE SAAT PERTAMA BUKA -->
+  <div class="overlay-panel" id="modeOverlay">
+    <div class="mode-card">
+      <h1 class="script">Happy Anniversary</h1>
+      <p>Pilih perangkat ini dipakai sebagai apa:</p>
+      <div class="mode-buttons">
+        <button class="btn btn-primary" id="chooseDisplayBtn" type="button">💻 Tampilkan di Laptop (Layar)</button>
+        <button class="btn" id="chooseRemoteBtn" type="button">📱 Remote di HP (Kontrol)</button>
+        <button class="btn" id="chooseSoloBtn" type="button" style="opacity:0.8;font-size:0.72rem;">Buka Biasa (Tanpa Remote)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL INPUT KODE DI HP -->
+  <div class="overlay-panel hidden" id="remoteJoinOverlay">
+    <div class="mode-card">
+      <h1 class="script">Remote HP</h1>
+      <p>Masukkan 4 digit kode yang muncul di layar laptop:</p>
+      <input class="mode-input" id="roomCodeInput" type="text" inputmode="numeric" maxlength="4" placeholder="1234" />
+      <div class="mode-buttons">
+        <button class="btn btn-primary" id="connectRemoteBtn" type="button">Hubungkan ke Laptop</button>
+        <button class="btn" id="backToModeBtn" type="button">← Kembali</button>
+      </div>
+      <p id="remoteJoinStatus" style="margin-top:14px;margin-bottom:0;font-size:0.78rem;color:var(--gold);"></p>
+    </div>
+  </div>
+
+  <!-- PANEL TOMBOL REMOTE DI HP (HANYA UNTUK MENCET FITUR) -->
+  <div class="overlay-panel hidden" id="remoteControlOverlay">
+    <div class="remote-panel">
+      <h2 class="script" style="font-size:2.6rem;">Remote Control</h2>
+      <p class="sans" id="remoteActiveStatus" style="font-size:0.8rem;color:#4ade80;">● Terhubung ke Laptop</p>
+      <div class="remote-grid">
+        <button class="remote-btn full accent" data-remote-action="openEnvelope" type="button">💌 Buka Amplop</button>
+        <button class="remote-btn" data-remote-go="scene-hub" type="button">🎁 Gifts Menu</button>
+        <button class="remote-btn" data-remote-go="scene-message" type="button">📜 Message</button>
+        <button class="remote-btn" data-remote-go="scene-memories" type="button">📸 Memories</button>
+        <button class="remote-btn" data-remote-go="scene-flowers" type="button">🌹 Flowers</button>
+        <button class="remote-btn" data-remote-go="scene-song" type="button">🎵 Song</button>
+        <button class="remote-btn" data-remote-go="scene-finale" type="button">✨ Finale</button>
+        <button class="remote-btn" data-remote-action="toggleAudio" type="button">♪ Musik On/Off</button>
+        <button class="remote-btn" data-remote-action="printLetter" type="button">🖨 Print Surat</button>
+        <button class="remote-btn full" data-remote-go="scene-gate" type="button">↻ Ulang dari Awal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BADGE KODE ROOM DI LAPTOP -->
+  <div class="remote-badge" id="displayBadge">
+    <span class="status-dot" id="displayStatusDot"></span>
+    <span id="displayBadgeText">Kode HP: ----</span>
+  </div>
+
+  <div class="top-bar">
+    <div class="scene-indicator" id="sceneIndicator" aria-label="Navigasi halaman"></div>
+    <button class="btn" id="audioToggle" type="button" style="display:none;">♪ Musik: Off</button>
+  </div>
+  <audio id="bgMusic" loop></audio>
+
+  <!-- 1. GATE -->
+  <section class="scene active" id="scene-gate">
+    <div class="gate-ornament"></div>
+    <h1 class="script gate-title" id="gateTitle">Happy Anniversary, Love!</h1>
+    <p class="gate-sub">tap the envelope for the surprise...</p>
+
+    <div class="envelope-stage">
+      <div class="envelope-wrap" id="envelopeBtn" role="button" tabindex="0" aria-label="Buka amplop">
+        <div class="envelope-shadow"></div>
+        <div class="envelope-back"></div>
+        <div class="envelope-letter">
+          <span class="script">For You</span>
+          <small>with all my love</small>
+        </div>
+        <div class="envelope-pocket"></div>
+        <div class="envelope-flap"></div>
+        <div class="wax-seal">❤</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. HUB -->
+  <section class="scene" id="scene-hub">
+    <h2 class="script section-title">Gifts for you</h2>
+    <p class="section-sub">pilih satu per satu ya...</p>
+
+    <div class="gifts-grid">
+      <div class="gift-card" data-go="scene-message">
+        <svg class="gift-svg" viewBox="0 0 64 64" fill="none">
+          <rect x="6" y="14" width="52" height="36" rx="5" fill="#7a0e14" />
+          <path d="M6 18L32 36L58 18" stroke="#fdf7ef" stroke-width="2.5" stroke-linejoin="round" />
+          <circle cx="32" cy="34" r="6" fill="#d9b45b" />
+        </svg>
+        <h3 class="script">Message</h3>
+        <p>Pesan singkat yang ditulis dari hati</p>
+      </div>
+
+      <div class="gift-card" data-go="scene-memories">
+        <svg class="gift-svg" viewBox="0 0 64 64" fill="none">
+          <rect x="8" y="16" width="48" height="34" rx="6" fill="#7a0e14" />
+          <circle cx="32" cy="33" r="10" fill="#fdf7ef" />
+          <circle cx="32" cy="33" r="5" fill="#3d0407" />
+          <rect x="22" y="10" width="20" height="8" rx="3" fill="#d9b45b" />
+        </svg>
+        <h3 class="script">Memories</h3>
+        <p>Kumpulan momen favorit kita</p>
+      </div>
+
+      <div class="gift-card" data-go="scene-flowers">
+        <svg class="gift-svg" viewBox="0 0 64 64" fill="none">
+          <path d="M32 54V30" stroke="#4a6b4e" stroke-width="3" stroke-linecap="round" />
+          <circle cx="32" cy="22" r="9" fill="#9b1c22" />
+          <circle cx="22" cy="28" r="7" fill="#fdf7ef" stroke="#d9b45b" stroke-width="1.5" />
+          <circle cx="42" cy="28" r="7" fill="#fdf7ef" stroke="#d9b45b" stroke-width="1.5" />
+          <circle cx="32" cy="22" r="3.5" fill="#d9b45b" />
+          <path d="M24 44L32 54L40 44" fill="#d9b45b" />
+        </svg>
+        <h3 class="script">Flowers</h3>
+        <p>Buket mawar merah & putih + lagu</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. MESSAGE -->
+  <section class="scene" id="scene-message">
+    <div class="message-layout">
+      <figure class="polaroid" style="transform: rotate(-3deg);">
+        <img id="messagePhoto" alt="Foto kita" />
+        <figcaption class="polaroid-caption" id="messageCaption">My favorite person</figcaption>
+      </figure>
+
+      <article class="letter-paper">
+        <h2 class="script" id="letterHeading">Dear Love,</h2>
+        <div id="letterBody"></div>
+        <div class="script letter-sign" id="letterSign">Yours always</div>
+      </article>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn" data-go="scene-hub" type="button">← Back to Gifts</button>
+      <button class="btn" onclick="window.print()" type="button">Print / PDF Surat</button>
+    </div>
+  </section>
+
+  <!-- 4. MEMORIES -->
+  <section class="scene" id="scene-memories">
+    <div class="memories-wrap">
+      <h2 class="script section-title">Memories Made With You</h2>
+      <p class="section-sub">every little moment means everything</p>
+
+      <div class="memories-top">
+        <div class="filmstrip" id="filmstripContainer"></div>
+        <div class="memory-story-card">
+          <h3 class="script">Little Timeline</h3>
+          <p id="memoriesStory"></p>
+        </div>
+      </div>
+
+      <div class="collage-stage">
+        <svg class="collage-connector" viewBox="0 0 900 240" preserveAspectRatio="none">
+          <path d="M 140 120 Q 300 40, 450 135 T 760 110" fill="none" stroke="#d9b45b" stroke-width="2.5" stroke-dasharray="8 8" />
+        </svg>
+        <div class="collage-grid" id="collageContainer"></div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn" data-go="scene-hub" type="button">← Back to Gifts</button>
+    </div>
+  </section>
+
+  <!-- 5. FLOWERS + ANIMATED RED & WHITE ROSES + VINYL -->
+  <section class="scene" id="scene-flowers">
+    <div class="gingham-frame">
+      <div class="flowers-inner">
+        <div class="bouquet-box">
+          <svg class="rose-bouquet-svg" viewBox="0 0 240 270" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path class="rose-stem stem-a" d="M120 210 C118 162, 118 122, 120 74" stroke="#3f6b47" stroke-width="4.5" stroke-linecap="round"/>
+            <path class="rose-stem stem-b" d="M114 210 C96 168, 78 136, 68 104" stroke="#3f6b47" stroke-width="4" stroke-linecap="round"/>
+            <path class="rose-stem stem-c" d="M126 210 C144 168, 162 136, 172 104" stroke="#3f6b47" stroke-width="4" stroke-linecap="round"/>
+            <path class="rose-stem stem-d" d="M120 210 C108 175, 98 152, 94 134" stroke="#4d7b55" stroke-width="3.5" stroke-linecap="round"/>
+
+            <g transform="translate(115, 152)">
+              <g class="rose-leaf-anim"><path d="M0 14 C-26 10, -40 -6, -44 -20 C-20 -20, -6 -6, 0 14 Z" fill="#53825b"/></g>
+            </g>
+            <g transform="translate(125, 150)">
+              <g class="rose-leaf-anim"><path d="M0 12 C26 8, 40 -8, 44 -22 C20 -22, 6 -8, 0 12 Z" fill="#446d4b"/></g>
+            </g>
+
+            <path d="M72 192 L168 192 L140 256 L100 256 Z" fill="#ebd6bc" stroke="#d9b45b" stroke-width="2"/>
+            <path d="M84 192 L120 248 L156 192 Z" fill="#f7ead8"/>
+            <path d="M120 224 C104 214, 92 220, 94 231 C96 240, 110 236, 120 224 Z" fill="#7a0e14"/>
+            <path d="M120 224 C136 214, 148 220, 146 231 C144 240, 130 236, 120 224 Z" fill="#9b1c22"/>
+            <circle cx="120" cy="224" r="6" fill="#d9b45b"/>
+
+            <g transform="translate(120, 74)">
+              <g class="rose-bloom-anim bloom-r1">
+                <circle cx="0" cy="0" r="28" fill="#8b1118"/>
+                <path d="M-24 -6 C-26 -28, 26 -28, 24 -6 C28 14, 12 28, 0 28 C-12 28, -28 14, -24 -6 Z" fill="#b31c25"/>
+                <path d="M-16 -4 C-17 -18, 17 -18, 16 -4 C18 9, 8 18, 0 18 C-8 18, -18 9, -16 -4 Z" fill="#d32d38"/>
+                <path d="M-8 -2 C-8 -10, 8 -10, 8 -2 C9 6, 4 10, 0 10 C-4 10, -9 6, -8 -2 Z" fill="#68090f"/>
+              </g>
+            </g>
+
+            <g transform="translate(68, 104)">
+              <g class="rose-bloom-anim bloom-w1">
+                <circle cx="0" cy="0" r="23" fill="#e8dccb"/>
+                <path d="M-20 -5 C-21 -23, 21 -23, 20 -5 C23 11, 10 23, 0 23 C-10 23, -23 11, -20 -5 Z" fill="#ffffff" stroke="#d8c8b4" stroke-width="1.2"/>
+                <path d="M-12 -3 C-13 -14, 13 -14, 12 -3 C14 7, 6 14, 0 14 C-6 14, -14 7, -12 -3 Z" fill="#f6efe5"/>
+                <path d="M-5 -1 C-5 -8, 5 -8, 5 -1 C6 5, 2 8, 0 8 C-2 8, -6 5, -5 -1 Z" fill="#d4be9f"/>
+              </g>
+            </g>
+
+            <g transform="translate(172, 104)">
+              <g class="rose-bloom-anim bloom-w2">
+                <circle cx="0" cy="0" r="23" fill="#e8dccb"/>
+                <path d="M-20 -5 C-21 -23, 21 -23, 20 -5 C23 11, 10 23, 0 23 C-10 23, -23 11, -20 -5 Z" fill="#ffffff" stroke="#d8c8b4" stroke-width="1.2"/>
+                <path d="M-12 -3 C-13 -14, 13 -14, 12 -3 C14 7, 6 14, 0 14 C-6 14, -14 7, -12 -3 Z" fill="#f6efe5"/>
+                <path d="M-5 -1 C-5 -8, 5 -8, 5 -1 C6 5, 2 8, 0 8 C-2 8, -6 5, -5 -1 Z" fill="#d4be9f"/>
+              </g>
+            </g>
+
+            <g transform="translate(94, 134)">
+              <g class="rose-bloom-anim bloom-r2">
+                <circle cx="0" cy="0" r="22" fill="#8b1118"/>
+                <path d="M-19 -5 C-20 -22, 20 -22, 19 -5 C22 11, 9 22, 0 22 C-9 22, -22 11, -19 -5 Z" fill="#b81f28"/>
+                <path d="M-10 -2 C-11 -13, 11 -13, 10 -2 C12 7, 5 13, 0 13 C-5 13, -12 7, -10 -2 Z" fill="#68090f"/>
+              </g>
+            </g>
+
+            <g transform="translate(146, 132)">
+              <g class="rose-bloom-anim bloom-r3">
+                <circle cx="0" cy="0" r="22" fill="#8b1118"/>
+                <path d="M-19 -5 C-20 -22, 20 -22, 19 -5 C22 11, 9 22, 0 22 C-9 22, -22 11, -19 -5 Z" fill="#b81f28"/>
+                <path d="M-10 -2 C-11 -13, 11 -13, 10 -2 C12 7, 5 13, 0 13 C-5 13, -12 7, -10 -2 Z" fill="#68090f"/>
+              </g>
+            </g>
+
+            <path class="rose-sparkle-anim" d="M36 52 L39 60 L47 63 L39 66 L36 74 L33 66 L25 63 L33 60 Z" fill="#d9b45b"/>
+            <path class="rose-sparkle-anim" d="M204 48 L206 54 L212 56 L206 58 L204 64 L202 58 L196 56 L202 54 Z" fill="#d9b45b"/>
+          </svg>
+        </div>
+
+        <div class="bouquet-note">
+          <h2 class="script">Flowers for you</h2>
+          <p id="flowersMessage"></p>
+          <p class="sans" style="font-size: 0.85rem; color: #70474a;">
+            Klik piringan vinyl di sebelah untuk memutar lagu spesial kita.
+          </p>
+        </div>
+
+        <div class="vinyl-area" data-go="scene-song" role="button" tabindex="0">
+          <div class="vinyl-deck">
+            <div class="tonearm"></div>
+            <div class="vinyl-disc"></div>
+          </div>
+          <span class="vinyl-cta">Click Here ♪</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn" data-go="scene-hub" type="button">← Back to Gifts</button>
+    </div>
+  </section>
+
+  <!-- 6. SONG -->
+  <section class="scene" id="scene-song">
+    <div class="song-card">
+      <h2 class="script">Song for you</h2>
+      <div class="video-frame">
+        <iframe
+          id="songEmbed"
+          title="Song for you"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+      </div>
+      <p class="sans song-note" id="songNote"></p>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn" data-go="scene-flowers" type="button">← Back</button>
+      <button class="btn btn-primary" data-go="scene-finale" type="button">Next →</button>
+    </div>
+  </section>
+
+  <!-- 7. FINALE -->
+  <section class="scene finale-scene" id="scene-finale">
+    <div class="finale-content">
+      <h1>HAPPY ANNIVERSARY</h1>
+      <p id="finaleNote"></p>
+      <div class="nav-row">
+        <button class="btn btn-primary" data-go="scene-gate" type="button">↻ Replay</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const CONFIG = {
+      gateTitle: "Happy Anniversary, Love!",
+      bgMusicUrl: "",
+      message: {
+        photo: "https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=700&q=80",
+        caption: "Always & Forever",
+        heading: "Dear Love,",
+        sign: "— Yours always",
+        paragraphs: [
+          "Terima kasih sudah selalu ada, menemani hari-hari biasa sampai jadi terasa spesial.",
+          "Walau kadang jarak atau kesibukan bikin kita cuma bisa ketemu sebentar, setiap cerita bareng kamu selalu jadi bagian favoritku.",
+          "Semoga di tahun-tahun berikutnya kita tetap bisa jalan bareng, tumbuh bareng, dan bikin lebih banyak kenangan indah lagi."
+        ]
+      },
+      memories: {
+        story: "Setiap foto di sini punya ceritanya sendiri—mulai dari ketawa hal-hal receh sampai momen kecil yang ternyata selalu bikin kangen. Terima kasih sudah jadi partner terbaikku.",
+        filmstrip: [
+          "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=500&q=80",
+          "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=500&q=80",
+          "https://images.unsplash.com/photo-1529333166437-7750a6dd5a70?auto=format&fit=crop&w=500&q=80"
+        ],
+        collage: [
+          { src: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=600&q=80", caption: "First date vibes" },
+          { src: "https://images.unsplash.com/photo-1494774157365-9e04c6720e47?auto=format&fit=crop&w=600&q=80", caption: "My safe place" },
+          { src: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=600&q=80", caption: "Still falling" }
+        ]
+      },
+      flowersMessage: "Mawar merah dan putih ini buat kamu—semoga setiap hari kita selalu penuh kehangatan dan kejujuran.",
+      song: {
+        youtubeEmbedUrl: "https://www.youtube.com/embed/jfKfPfyJRdk",
+        note: "Setiap dengar lagu ini, selalu kepikiran kamu."
+      },
+      finale: {
+        bgImage: "https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=1400&q=80",
+        note: "Terima kasih untuk semua cerita sampai hari ini. Happy Anniversary, Love."
+      }
+    };
+
+    const SCENE_ORDER = [
+      "scene-gate",
+      "scene-hub",
+      "scene-message",
+      "scene-memories",
+      "scene-flowers",
+      "scene-song",
+      "scene-finale"
+    ];
+
+    document.getElementById("gateTitle").textContent = CONFIG.gateTitle;
+    document.getElementById("messagePhoto").src = CONFIG.message.photo;
+    document.getElementById("messageCaption").textContent = CONFIG.message.caption;
+    document.getElementById("letterHeading").textContent = CONFIG.message.heading;
+    document.getElementById("letterSign").textContent = CONFIG.message.sign;
+    document.getElementById("letterBody").innerHTML = CONFIG.message.paragraphs.map(p => `<p>${p}</p>`).join("");
+    document.getElementById("memoriesStory").textContent = CONFIG.memories.story;
+    document.getElementById("filmstripContainer").innerHTML = CONFIG.memories.filmstrip.map(src => `<img src="${src}" alt="Kenangan" loading="lazy" />`).join("");
+    document.getElementById("collageContainer").innerHTML = CONFIG.memories.collage.map(item => `
+      <figure class="polaroid">
+        <img src="${item.src}" alt="${item.caption}" loading="lazy" />
+        <figcaption class="polaroid-caption">${item.caption}</figcaption>
+      </figure>
+    `).join("");
+    document.getElementById("flowersMessage").textContent = CONFIG.flowersMessage;
+    document.getElementById("songEmbed").src = CONFIG.song.youtubeEmbedUrl;
+    document.getElementById("songNote").textContent = CONFIG.song.note;
+    document.getElementById("scene-finale").style.backgroundImage = `url('${CONFIG.finale.bgImage}')`;
+    document.getElementById("finaleNote").textContent = CONFIG.finale.note;
+
+    const indicator = document.getElementById("sceneIndicator");
+    SCENE_ORDER.forEach((id, idx) => {
+      const dot = document.createElement("span");
+      dot.className = "dot" + (idx === 0 ? " active" : "");
+      dot.title = id.replace("scene-", "");
+      dot.addEventListener("click", () => showScene(id));
+      indicator.appendChild(dot);
+    });
+
+    function showScene(id) {
+      document.querySelectorAll(".scene").forEach(s => s.classList.remove("active"));
+      const target = document.getElementById(id);
+      if (!target) return;
+      void target.offsetWidth;
+      target.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      const activeIdx = SCENE_ORDER.indexOf(id);
+      indicator.querySelectorAll(".dot").forEach((d, i) => d.classList.toggle("active", i === activeIdx));
+      try { localStorage.setItem("anniversary_last_scene", id); } catch (_) {}
+    }
+
+    document.querySelectorAll("[data-go]").forEach(el => {
+      el.addEventListener("click", () => showScene(el.dataset.go));
+    });
+
+    const envelopeBtn = document.getElementById("envelopeBtn");
+    function triggerOpenEnvelope() {
+      showScene("scene-gate");
+      envelopeBtn.classList.add("opening");
+      setTimeout(() => {
+        showScene("scene-hub");
+        envelopeBtn.classList.remove("opening");
+      }, 820);
+    }
+    envelopeBtn.addEventListener("click", triggerOpenEnvelope);
+
+    const ambientLayer = document.getElementById("ambientLayer");
+    const symbols = ["❤", "✦", "❀", "♥"];
+    setInterval(() => {
+      const el = document.createElement("span");
+      el.className = "ambient-particle";
+      const sym = symbols[Math.floor(Math.random() * symbols.length)];
+      el.textContent = sym;
+      el.style.left = Math.random() * 100 + "vw";
+      el.style.fontSize = 11 + Math.random() * 14 + "px";
+      el.style.color = sym === "✦" ? "rgba(217,180,91,0.55)" : "rgba(255,196,202,0.5)";
+      const duration = 6 + Math.random() * 5;
+      el.style.animationDuration = duration + "s";
+      ambientLayer.appendChild(el);
+      setTimeout(() => el.remove(), duration * 1000);
+    }, 900);
+
+    const bgMusic = document.getElementById("bgMusic");
+    const audioToggle = document.getElementById("audioToggle");
+    if (CONFIG.bgMusicUrl) {
+      bgMusic.src = CONFIG.bgMusicUrl;
+      audioToggle.style.display = "inline-flex";
+    }
+    function toggleAudio() {
+      if (!CONFIG.bgMusicUrl) return;
+      if (bgMusic.paused) {
+        bgMusic.play().catch(() => {});
+        audioToggle.textContent = "♪ Musik: On";
+      } else {
+        bgMusic.pause();
+        audioToggle.textContent = "♪ Musik: Off";
+      }
+    }
+    audioToggle.addEventListener("click", toggleAudio);
+
+    // =========================================================================
+    // KONEKSI REMOTE HP -> LAPTOP (PeerJS)
+    // =========================================================================
+    const modeOverlay = document.getElementById("modeOverlay");
+    const remoteJoinOverlay = document.getElementById("remoteJoinOverlay");
+    const remoteControlOverlay = document.getElementById("remoteControlOverlay");
+    const displayBadge = document.getElementById("displayBadge");
+    const displayBadgeText = document.getElementById("displayBadgeText");
+    const displayStatusDot = document.getElementById("displayStatusDot");
+    const roomCodeInput = document.getElementById("roomCodeInput");
+    const remoteJoinStatus = document.getElementById("remoteJoinStatus");
+
+    let peer = null;
+    let activeConn = null;
+    const PEER_PREFIX = "anniv-adam-";
+
+    document.getElementById("chooseSoloBtn").addEventListener("click", () => {
+      modeOverlay.classList.add("hidden");
+    });
+
+    document.getElementById("chooseDisplayBtn").addEventListener("click", () => {
+      modeOverlay.classList.add("hidden");
+      displayBadge.classList.add("show");
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+      displayBadgeText.textContent = "Kode HP: " + code + " (menunggu...)";
+
+      peer = new Peer(PEER_PREFIX + code);
+      peer.on("open", () => {
+        displayBadgeText.textContent = "Kode HP: " + code;
+      });
+      peer.on("connection", conn => {
+        activeConn = conn;
+        displayStatusDot.classList.add("connected");
+        displayBadgeText.textContent = "Kode HP: " + code + " • Terhubung";
+        conn.on("data", data => {
+          if (data.type === "go") showScene(data.scene);
+          if (data.type === "action") {
+            if (data.action === "openEnvelope") triggerOpenEnvelope();
+            if (data.action === "toggleAudio") toggleAudio();
+            if (data.action === "printLetter") {
+              showScene("scene-message");
+              setTimeout(() => window.print(), 350);
+            }
+          }
+        });
+        conn.on("close", () => {
+          displayStatusDot.classList.remove("connected");
+          displayBadgeText.textContent = "Kode HP: " + code + " (terputus)";
+        });
+      });
+      peer.on("error", () => {
+        displayBadgeText.textContent = "Gagal koneksi PeerJS (cek internet)";
+      });
+    });
+
+    document.getElementById("chooseRemoteBtn").addEventListener("click", () => {
+      modeOverlay.classList.add("hidden");
+      remoteJoinOverlay.classList.remove("hidden");
+    });
+
+    document.getElementById("backToModeBtn").addEventListener("click", () => {
+      remoteJoinOverlay.classList.add("hidden");
+      modeOverlay.classList.remove("hidden");
+    });
+
+    document.getElementById("connectRemoteBtn").addEventListener("click", () => {
+      const code = roomCodeInput.value.trim();
+      if (code.length !== 4) {
+        remoteJoinStatus.textContent = "Masukkan 4 digit kode dari laptop.";
+        return;
+      }
+      remoteJoinStatus.textContent = "Menghubungkan...";
+      peer = new Peer();
+      peer.on("open", () => {
+        const conn = peer.connect(PEER_PREFIX + code);
+        activeConn = conn;
+        conn.on("open", () => {
+          remoteJoinOverlay.classList.add("hidden");
+          remoteControlOverlay.classList.remove("hidden");
+        });
+        conn.on("close", () => {
+          document.getElementById("remoteActiveStatus").textContent = "● Koneksi terputus";
+          document.getElementById("remoteActiveStatus").style.color = "#f87171";
+        });
+      });
+      peer.on("error", () => {
+        remoteJoinStatus.textContent = "Tidak bisa terhubung. Cek kode & internet.";
+      });
+    });
+
+    document.querySelectorAll("[data-remote-go]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (activeConn && activeConn.open) {
+          activeConn.send({ type: "go", scene: btn.dataset.remoteGo });
+        }
+      });
+    });
+
+    document.querySelectorAll("[data-remote-action]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (activeConn && activeConn.open) {
+          activeConn.send({ type: "action", action: btn.dataset.remoteAction });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
