@@ -181,24 +181,9 @@
       padding: 24px 18px;
     }
 
-    .remote-stage-icon {
-      font-size: 2.4rem;
-      margin-bottom: 8px;
-      display: block;
-    }
-
-    .remote-stage-title {
-      font-size: 2.15rem;
-      color: var(--cream);
-      margin-bottom: 6px;
-    }
-
-    .remote-stage-desc {
-      font-family: 'Poppins', sans-serif;
-      font-size: 0.8rem;
-      line-height: 1.55;
-      color: rgba(253, 247, 239, 0.78);
-    }
+    .remote-stage-icon { font-size: 2.4rem; margin-bottom: 8px; display: block; }
+    .remote-stage-title { font-size: 2.15rem; color: var(--cream); margin-bottom: 6px; }
+    .remote-stage-desc { font-family: 'Poppins', sans-serif; font-size: 0.8rem; line-height: 1.55; color: rgba(253, 247, 239, 0.78); }
 
     .remote-primary-btn {
       width: 100%;
@@ -217,17 +202,9 @@
       transition: transform 0.16s ease, filter 0.16s ease;
     }
 
-    .remote-primary-btn:active {
-      transform: scale(0.96);
-      filter: brightness(0.95);
-    }
+    .remote-primary-btn:active { transform: scale(0.96); filter: brightness(0.95); }
 
-    .remote-scroll-controls {
-      display: none;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
+    .remote-scroll-controls { display: none; grid-template-columns: 1fr 1fr; gap: 10px; }
     .remote-scroll-controls.show { display: grid; }
 
     .remote-mini-btn {
@@ -245,12 +222,7 @@
 
     .remote-mini-btn:active { transform: scale(0.95); background: rgba(217, 180, 91, 0.25); }
 
-    .remote-footer-nav {
-      display: flex;
-      gap: 10px;
-      justify-content: space-between;
-    }
-
+    .remote-footer-nav { display: flex; gap: 10px; justify-content: space-between; }
     .remote-footer-nav .remote-mini-btn { flex: 1; }
 
     .remote-badge {
@@ -284,7 +256,7 @@
       left: 20px;
       right: 20px;
       display: flex;
-      justify-content: space-between;
+      justify-content: center;
       align-items: center;
       z-index: 60;
       pointer-events: none;
@@ -401,7 +373,61 @@
     .gift-card h3 { font-size: 2.15rem; color: var(--maroon-800); margin-bottom: 6px; }
     .gift-card p { font-family: 'Poppins', sans-serif; font-size: 0.8rem; color: #70474a; line-height: 1.5; }
 
-    /* 3. MESSAGE */
+    /* 3. FLOWERS + ANIMATED RED & WHITE ROSES */
+    .gingham-frame {
+      max-width: 820px;
+      width: 100%;
+      padding: 24px;
+      border-radius: 22px;
+      background-color: var(--cream-warm);
+      background-image: linear-gradient(90deg, rgba(122, 14, 20, 0.2) 50%, transparent 50%), linear-gradient(rgba(122, 14, 20, 0.2) 50%, transparent 50%);
+      background-size: 38px 38px;
+      box-shadow: var(--shadow-deep);
+    }
+
+    .flowers-inner {
+      background: var(--cream);
+      color: var(--paper-ink);
+      border-radius: 14px;
+      padding: 40px 36px;
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 32px;
+      align-items: center;
+      border: 1px solid var(--gold-soft);
+    }
+
+    .bouquet-box { display: flex; justify-content: center; align-items: center; padding: 4px; }
+    .rose-bouquet-svg { width: 100%; max-width: 260px; height: auto; overflow: visible; filter: drop-shadow(0 12px 24px rgba(56, 18, 20, 0.16)); }
+
+    .rose-stem { stroke-dasharray: 180; stroke-dashoffset: 180; }
+    .rose-leaf-anim, .rose-bloom-anim { transform: scale(0); opacity: 0; }
+    .rose-sparkle-anim { opacity: 0; }
+
+    .scene.active .rose-stem { animation: drawRoseStem 0.95s ease forwards; }
+    .scene.active .stem-a { animation-delay: 0.05s; }
+    .scene.active .stem-b { animation-delay: 0.18s; }
+    .scene.active .stem-c { animation-delay: 0.3s; }
+    .scene.active .stem-d { animation-delay: 0.42s; }
+
+    .scene.active .rose-leaf-anim { animation: popRoseScale 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; animation-delay: 0.52s; }
+    .scene.active .rose-bloom-anim { animation: bloomRoseScale 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .scene.active .bloom-r1 { animation-delay: 0.65s; }
+    .scene.active .bloom-w1 { animation-delay: 0.8s; }
+    .scene.active .bloom-w2 { animation-delay: 0.95s; }
+    .scene.active .bloom-r2 { animation-delay: 1.08s; }
+    .scene.active .bloom-r3 { animation-delay: 1.2s; }
+    .scene.active .rose-sparkle-anim { animation: twinkleRose 2.2s ease-in-out infinite; animation-delay: 1.3s; }
+
+    @keyframes drawRoseStem { to { stroke-dashoffset: 0; } }
+    @keyframes popRoseScale { to { transform: scale(1); opacity: 1; } }
+    @keyframes bloomRoseScale { 0% { transform: scale(0); opacity: 0; } 75% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes twinkleRose { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+
+    .bouquet-note h2 { font-size: 2.9rem; color: var(--maroon-800); margin-bottom: 12px; }
+    .bouquet-note p { line-height: 1.85; font-size: 1.05rem; margin-bottom: 14px; }
+
+    /* 4. MESSAGE */
     .message-layout { display: grid; grid-template-columns: 320px 1fr; gap: 38px; max-width: 960px; width: 100%; align-items: center; }
 
     .polaroid { background: #fff; padding: 12px 12px 42px; border-radius: 3px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45); color: var(--paper-ink); text-align: center; position: relative; transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -428,7 +454,7 @@
     .letter-paper p { margin-bottom: 18px; font-size: 1.04rem; }
     .letter-sign { margin-top: 24px; text-align: right; font-size: 2rem; color: var(--maroon-700); }
 
-    /* 4. MEMORIES */
+    /* 5. MEMORIES */
     .memories-wrap { max-width: 1020px; width: 100%; }
     .memories-top { display: grid; grid-template-columns: 215px 1fr; gap: 30px; align-items: start; margin-bottom: 46px; }
     .filmstrip { background: #17090a; padding: 14px 12px; border-radius: 10px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow-deep); border-left: 7px dashed rgba(253, 247, 239, 0.3); border-right: 7px dashed rgba(253, 247, 239, 0.3); }
@@ -444,76 +470,24 @@
     .collage-grid .polaroid:nth-child(2) { transform: rotate(2.5deg) translateY(18px); }
     .collage-grid .polaroid:nth-child(3) { transform: rotate(-2deg) translateY(-4px); }
 
-    /* 5. FLOWERS + ANIMATED RED & WHITE ROSES + VINYL */
-    .gingham-frame {
-      max-width: 980px;
+    /* 6. VIDEO KENANGAN */
+    .video-card {
+      max-width: 820px;
       width: 100%;
-      padding: 24px;
-      border-radius: 22px;
-      background-color: var(--cream-warm);
-      background-image: linear-gradient(90deg, rgba(122, 14, 20, 0.2) 50%, transparent 50%), linear-gradient(rgba(122, 14, 20, 0.2) 50%, transparent 50%);
-      background-size: 38px 38px;
-      box-shadow: var(--shadow-deep);
-    }
-
-    .flowers-inner {
       background: var(--cream);
       color: var(--paper-ink);
-      border-radius: 14px;
-      padding: 36px;
-      display: grid;
-      grid-template-columns: 1fr 1.15fr 0.9fr;
-      gap: 28px;
-      align-items: center;
+      border-radius: 18px;
+      padding: 32px;
+      box-shadow: var(--shadow-deep);
+      text-align: center;
       border: 1px solid var(--gold-soft);
     }
 
-    .bouquet-box { display: flex; justify-content: center; align-items: center; padding: 4px; }
-    .rose-bouquet-svg { width: 100%; max-width: 240px; height: auto; overflow: visible; filter: drop-shadow(0 12px 24px rgba(56, 18, 20, 0.16)); }
-
-    .rose-stem { stroke-dasharray: 180; stroke-dashoffset: 180; }
-    .rose-leaf-anim, .rose-bloom-anim { transform: scale(0); opacity: 0; }
-    .rose-sparkle-anim { opacity: 0; }
-
-    .scene.active .rose-stem { animation: drawRoseStem 0.95s ease forwards; }
-    .scene.active .stem-a { animation-delay: 0.05s; }
-    .scene.active .stem-b { animation-delay: 0.18s; }
-    .scene.active .stem-c { animation-delay: 0.3s; }
-    .scene.active .stem-d { animation-delay: 0.42s; }
-
-    .scene.active .rose-leaf-anim { animation: popRoseScale 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; animation-delay: 0.52s; }
-    .scene.active .rose-bloom-anim { animation: bloomRoseScale 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .scene.active .bloom-r1 { animation-delay: 0.65s; }
-    .scene.active .bloom-w1 { animation-delay: 0.8s; }
-    .scene.active .bloom-w2 { animation-delay: 0.95s; }
-    .scene.active .bloom-r2 { animation-delay: 1.08s; }
-    .scene.active .bloom-r3 { animation-delay: 1.2s; }
-    .scene.active .rose-sparkle-anim { animation: twinkleRose 2.2s ease-in-out infinite; animation-delay: 1.3s; }
-
-    @keyframes drawRoseStem { to { stroke-dashoffset: 0; } }
-    @keyframes popRoseScale { to { transform: scale(1); opacity: 1; } }
-    @keyframes bloomRoseScale { 0% { transform: scale(0); opacity: 0; } 75% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
-    @keyframes twinkleRose { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
-
-    .bouquet-note h2 { font-size: 2.6rem; color: var(--maroon-800); margin-bottom: 12px; }
-    .bouquet-note p { line-height: 1.8; margin-bottom: 14px; }
-
-    .vinyl-area { display: flex; flex-direction: column; align-items: center; gap: 12px; cursor: pointer; }
-    .vinyl-deck { position: relative; width: 196px; height: 196px; display: flex; align-items: center; justify-content: center; }
-    .vinyl-disc { width: 176px; height: 176px; border-radius: 50%; background: repeating-radial-gradient(circle at center, rgba(255, 255, 255, 0.05) 0 1px, transparent 2px 5px), radial-gradient(circle at center, var(--cream) 0 10px, var(--maroon-700) 10px 36px, #171717 37px 100%); box-shadow: 0 16px 34px rgba(0, 0, 0, 0.45); border: 4px solid #2b2b2b; animation: spin 7s linear infinite; transition: transform 0.3s ease; }
-    .vinyl-area:hover .vinyl-disc { transform: scale(1.06); }
-    .tonearm { position: absolute; top: 8px; right: 2px; width: 64px; height: 5px; background: linear-gradient(90deg, #b8b8b8, #707070); border-radius: 4px; transform-origin: right center; transform: rotate(32deg); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35); z-index: 3; }
-
-    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-
-    .vinyl-cta { font-family: 'Poppins', sans-serif; font-size: 0.76rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cream); background: var(--maroon-800); padding: 8px 18px; border-radius: 999px; font-weight: 500; box-shadow: 0 6px 16px rgba(90, 8, 12, 0.35); }
-
-    /* 6. SONG */
-    .song-card { max-width: 800px; width: 100%; background: var(--cream); color: var(--paper-ink); border-radius: 18px; padding: 32px; box-shadow: var(--shadow-deep); text-align: center; border: 1px solid var(--gold-soft); }
-    .song-card h2 { font-size: 2.9rem; color: var(--maroon-800); margin-bottom: 18px; }
+    .video-card h2 { font-size: 2.9rem; color: var(--maroon-800); margin-bottom: 18px; }
     .video-frame { width: 100%; aspect-ratio: 16/9; border-radius: 12px; overflow: hidden; background: #17090a; margin-bottom: 16px; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3); }
-    .video-frame iframe { width: 100%; height: 100%; border: 0; }
-    .song-note { font-size: 0.92rem; color: #6b4144; }
+    .video-frame video,
+    .video-frame iframe { width: 100%; height: 100%; border: 0; display: block; object-fit: cover; }
+    .video-note { font-size: 0.92rem; color: #6b4144; }
 
     /* 7. FINALE */
     .finale-scene { background-size: cover; background-position: center; text-align: center; padding: 40px 20px; }
@@ -523,7 +497,7 @@
     .finale-content p { font-size: 1.12rem; line-height: 1.85; color: rgba(253, 247, 239, 0.92); }
 
     @media print {
-      .top-bar, .ambient-layer, .nav-row, .vinyl-area, .remote-badge, .overlay-panel { display: none !important; }
+      .top-bar, .ambient-layer, .nav-row, .remote-badge, .overlay-panel { display: none !important; }
       body { background: #fff; color: #222; }
       .scene { display: none !important; }
       #scene-message { display: flex !important; padding: 0; }
@@ -589,7 +563,7 @@
       <div class="remote-stage-card">
         <span class="remote-stage-icon" id="remoteStageIcon">💌</span>
         <h2 class="script remote-stage-title" id="remoteStageTitle">Pembukaan</h2>
-        <p class="remote-stage-desc" id="remoteStageDesc">Layar laptop sedang menampilkan amplop. Tekan tombol di bawah untuk membukanya.</p>
+        <p class="remote-stage-desc" id="remoteStageDesc">Layar laptop menampilkan amplop. Tekan tombol di bawah untuk membukanya.</p>
       </div>
 
       <button class="remote-primary-btn" id="remoteNextBtn" type="button">Buka Amplop →</button>
@@ -602,7 +576,6 @@
 
       <div class="remote-footer-nav">
         <button class="remote-mini-btn" id="remotePrevBtn" type="button">← Sebelumnya</button>
-        <button class="remote-mini-btn" id="remoteAudioBtn" type="button">♪ Musik</button>
       </div>
     </div>
   </div>
@@ -615,11 +588,9 @@
 
   <div class="top-bar">
     <div class="scene-indicator" id="sceneIndicator" aria-label="Navigasi halaman"></div>
-    <button class="btn" id="audioToggle" type="button" style="display:none;">♪ Musik: Off</button>
   </div>
-  <audio id="bgMusic" loop></audio>
 
-  <!-- 1. GATE -->
+  <!-- 1. PEMBUKAAN AMPLOP -->
   <section class="scene active" id="scene-gate">
     <div class="gate-ornament"></div>
     <h1 class="script gate-title" id="gateTitle">Happy Anniversary, Love!</h1>
@@ -640,12 +611,25 @@
     </div>
   </section>
 
-  <!-- 2. HUB -->
+  <!-- 2. GIFT MENU -->
   <section class="scene" id="scene-hub">
     <h2 class="script section-title">Gifts for you</h2>
     <p class="section-sub">pilih satu per satu ya...</p>
 
     <div class="gifts-grid">
+      <div class="gift-card" data-go="scene-flowers">
+        <svg class="gift-svg" viewBox="0 0 64 64" fill="none">
+          <path d="M32 54V30" stroke="#4a6b4e" stroke-width="3" stroke-linecap="round" />
+          <circle cx="32" cy="22" r="9" fill="#9b1c22" />
+          <circle cx="22" cy="28" r="7" fill="#fdf7ef" stroke="#d9b45b" stroke-width="1.5" />
+          <circle cx="42" cy="28" r="7" fill="#fdf7ef" stroke="#d9b45b" stroke-width="1.5" />
+          <circle cx="32" cy="22" r="3.5" fill="#d9b45b" />
+          <path d="M24 44L32 54L40 44" fill="#d9b45b" />
+        </svg>
+        <h3 class="script">Flowers</h3>
+        <p>Buket mawar merah & putih</p>
+      </div>
+
       <div class="gift-card" data-go="scene-message">
         <svg class="gift-svg" viewBox="0 0 64 64" fill="none">
           <rect x="6" y="14" width="52" height="36" rx="5" fill="#7a0e14" />
@@ -664,73 +648,12 @@
           <rect x="22" y="10" width="20" height="8" rx="3" fill="#d9b45b" />
         </svg>
         <h3 class="script">Memories</h3>
-        <p>Kumpulan momen favorit kita</p>
-      </div>
-
-      <div class="gift-card" data-go="scene-flowers">
-        <svg class="gift-svg" viewBox="0 0 64 64" fill="none">
-          <path d="M32 54V30" stroke="#4a6b4e" stroke-width="3" stroke-linecap="round" />
-          <circle cx="32" cy="22" r="9" fill="#9b1c22" />
-          <circle cx="22" cy="28" r="7" fill="#fdf7ef" stroke="#d9b45b" stroke-width="1.5" />
-          <circle cx="42" cy="28" r="7" fill="#fdf7ef" stroke="#d9b45b" stroke-width="1.5" />
-          <circle cx="32" cy="22" r="3.5" fill="#d9b45b" />
-          <path d="M24 44L32 54L40 44" fill="#d9b45b" />
-        </svg>
-        <h3 class="script">Flowers</h3>
-        <p>Buket mawar merah & putih + lagu</p>
+        <p>Foto & video kenangan kita</p>
       </div>
     </div>
   </section>
 
-  <!-- 3. MESSAGE (AUTO-SCROLL) -->
-  <section class="scene" id="scene-message">
-    <div class="message-layout">
-      <figure class="polaroid" style="transform: rotate(-3deg);">
-        <img id="messagePhoto" alt="Foto kita" />
-        <figcaption class="polaroid-caption" id="messageCaption">My favorite person</figcaption>
-      </figure>
-
-      <article class="letter-paper" id="letterPaper">
-        <h2 class="script" id="letterHeading">Dear Love,</h2>
-        <div id="letterBody"></div>
-        <div class="script letter-sign" id="letterSign">Yours always</div>
-      </article>
-    </div>
-
-    <div class="nav-row">
-      <button class="btn" data-go="scene-hub" type="button">← Back to Gifts</button>
-      <button class="btn" onclick="window.print()" type="button">Print / PDF Surat</button>
-    </div>
-  </section>
-
-  <!-- 4. MEMORIES -->
-  <section class="scene" id="scene-memories">
-    <div class="memories-wrap">
-      <h2 class="script section-title">Memories Made With You</h2>
-      <p class="section-sub">every little moment means everything</p>
-
-      <div class="memories-top">
-        <div class="filmstrip" id="filmstripContainer"></div>
-        <div class="memory-story-card">
-          <h3 class="script">Little Timeline</h3>
-          <p id="memoriesStory"></p>
-        </div>
-      </div>
-
-      <div class="collage-stage">
-        <svg class="collage-connector" viewBox="0 0 900 240" preserveAspectRatio="none">
-          <path d="M 140 120 Q 300 40, 450 135 T 760 110" fill="none" stroke="#d9b45b" stroke-width="2.5" stroke-dasharray="8 8" />
-        </svg>
-        <div class="collage-grid" id="collageContainer"></div>
-      </div>
-    </div>
-
-    <div class="nav-row">
-      <button class="btn" data-go="scene-hub" type="button">← Back to Gifts</button>
-    </div>
-  </section>
-
-  <!-- 5. FLOWERS + ANIMATED RED & WHITE ROSES + VINYL -->
+  <!-- 3. FLOWERS -->
   <section class="scene" id="scene-flowers">
     <div class="gingham-frame">
       <div class="flowers-inner">
@@ -805,44 +728,76 @@
         <div class="bouquet-note">
           <h2 class="script">Flowers for you</h2>
           <p id="flowersMessage"></p>
-          <p class="sans" style="font-size: 0.85rem; color: #70474a;">
-            Klik piringan vinyl di sebelah untuk memutar lagu spesial kita.
-          </p>
-        </div>
-
-        <div class="vinyl-area" data-go="scene-song" role="button" tabindex="0">
-          <div class="vinyl-deck">
-            <div class="tonearm"></div>
-            <div class="vinyl-disc"></div>
-          </div>
-          <span class="vinyl-cta">Click Here ♪</span>
         </div>
       </div>
     </div>
 
     <div class="nav-row">
-      <button class="btn" data-go="scene-hub" type="button">← Back to Gifts</button>
+      <button class="btn" data-go="scene-hub" type="button">← Back</button>
+      <button class="btn btn-primary" data-go="scene-message" type="button">Next: Message →</button>
     </div>
   </section>
 
-  <!-- 6. SONG -->
-  <section class="scene" id="scene-song">
-    <div class="song-card">
-      <h2 class="script">Song for you</h2>
-      <div class="video-frame">
-        <iframe
-          id="songEmbed"
-          title="Song for you"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowfullscreen
-        ></iframe>
-      </div>
-      <p class="sans song-note" id="songNote"></p>
+  <!-- 4. MESSAGE (AUTO-SCROLL) -->
+  <section class="scene" id="scene-message">
+    <div class="message-layout">
+      <figure class="polaroid" style="transform: rotate(-3deg);">
+        <img id="messagePhoto" alt="Foto kita" />
+        <figcaption class="polaroid-caption" id="messageCaption">My favorite person</figcaption>
+      </figure>
+
+      <article class="letter-paper" id="letterPaper">
+        <h2 class="script" id="letterHeading">Dear Love,</h2>
+        <div id="letterBody"></div>
+        <div class="script letter-sign" id="letterSign">Yours always</div>
+      </article>
     </div>
 
     <div class="nav-row">
       <button class="btn" data-go="scene-flowers" type="button">← Back</button>
-      <button class="btn btn-primary" data-go="scene-finale" type="button">Next →</button>
+      <button class="btn btn-primary" data-go="scene-memories" type="button">Next: Memories →</button>
+    </div>
+  </section>
+
+  <!-- 5. MEMORIES -->
+  <section class="scene" id="scene-memories">
+    <div class="memories-wrap">
+      <h2 class="script section-title">Memories Made With You</h2>
+      <p class="section-sub">every little moment means everything</p>
+
+      <div class="memories-top">
+        <div class="filmstrip" id="filmstripContainer"></div>
+        <div class="memory-story-card">
+          <h3 class="script">Little Timeline</h3>
+          <p id="memoriesStory"></p>
+        </div>
+      </div>
+
+      <div class="collage-stage">
+        <svg class="collage-connector" viewBox="0 0 900 240" preserveAspectRatio="none">
+          <path d="M 140 120 Q 300 40, 450 135 T 760 110" fill="none" stroke="#d9b45b" stroke-width="2.5" stroke-dasharray="8 8" />
+        </svg>
+        <div class="collage-grid" id="collageContainer"></div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn" data-go="scene-message" type="button">← Back</button>
+      <button class="btn btn-primary" data-go="scene-video" type="button">Next: Video Kenangan →</button>
+    </div>
+  </section>
+
+  <!-- 6. VIDEO KENANGAN -->
+  <section class="scene" id="scene-video">
+    <div class="video-card">
+      <h2 class="script">Video Kenangan Kita</h2>
+      <div class="video-frame" id="videoContainer"></div>
+      <p class="sans video-note" id="videoNote"></p>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn" data-go="scene-memories" type="button">← Back</button>
+      <button class="btn btn-primary" data-go="scene-finale" type="button">Next: Finale →</button>
     </div>
   </section>
 
@@ -860,7 +815,7 @@
   <script>
     const CONFIG = {
       gateTitle: "Happy Anniversary, Love!",
-      bgMusicUrl: "",
+      flowersMessage: "Mawar merah dan putih ini buat kamu—semoga setiap hari kita selalu penuh kehangatan dan kejujuran.",
       message: {
         photo: "https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=700&q=80",
         caption: "Always & Forever",
@@ -887,10 +842,11 @@
           { src: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=600&q=80", caption: "Still falling" }
         ]
       },
-      flowersMessage: "Mawar merah dan putih ini buat kamu—semoga setiap hari kita selalu penuh kehangatan dan kejujuran.",
-      song: {
-        youtubeEmbedUrl: "https://www.youtube.com/embed/jfKfPfyJRdk",
-        note: "Setiap dengar lagu ini, selalu kepikiran kamu."
+      // GANTI DENGAN FILE VIDEO LOKAL (.mp4) ATAU LINK EMBED YOUTUBE
+      memoryVideo: {
+        type: "mp4", // isi "mp4" untuk file video sendiri, atau "youtube" untuk link embed YouTube
+        src: "videos/kenangan.mp4", // contoh MP4: "videos/kenangan.mp4" | contoh YouTube: "https://www.youtube.com/embed/ID_VIDEO"
+        note: "Potongan kecil momen kita yang selalu pengin aku simpan selamanya."
       },
       finale: {
         bgImage: "https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=1400&q=80",
@@ -901,24 +857,25 @@
     const SCENE_ORDER = [
       "scene-gate",
       "scene-hub",
+      "scene-flowers",
       "scene-message",
       "scene-memories",
-      "scene-flowers",
-      "scene-song",
+      "scene-video",
       "scene-finale"
     ];
 
     const REMOTE_STEPS = [
       { scene: "scene-gate", icon: "💌", title: "Pembukaan", desc: "Layar laptop menampilkan amplop. Tekan tombol di bawah untuk membukanya.", nextLabel: "Buka Amplop →", nextAction: "openEnvelope" },
-      { scene: "scene-hub", icon: "🎁", title: "Gifts Menu", desc: "Tiga kado sudah muncul di laptop. Lanjut ke surat spesial terlebih dahulu.", nextLabel: "Buka Message →" },
+      { scene: "scene-hub", icon: "🎁", title: "Gift Menu", desc: "Tiga kado sudah muncul di laptop. Lanjut ke buket mawar terlebih dahulu.", nextLabel: "Buka Flowers →" },
+      { scene: "scene-flowers", icon: "🌹", title: "Flowers", desc: "Animasi buket mawar merah & putih sedang mekar di layar laptop.", nextLabel: "Lanjut ke Message →" },
       { scene: "scene-message", icon: "📜", title: "Message", desc: "Laptop otomatis scroll surat perlahan mengikuti tulisan. Gunakan kontrol di bawah jika perlu.", nextLabel: "Lanjut ke Memories →" },
-      { scene: "scene-memories", icon: "📸", title: "Memories", desc: "Menampilkan koleksi foto & cerita kenangan kalian berdua.", nextLabel: "Lanjut ke Flowers →" },
-      { scene: "scene-flowers", icon: "🌹", title: "Flowers", desc: "Animasi buket mawar merah & putih sedang mekar di layar laptop.", nextLabel: "Putar Song →" },
-      { scene: "scene-song", icon: "🎵", title: "Song for You", desc: "Lagu spesial ditampilkan di laptop. Tekan lanjut untuk penutup.", nextLabel: "Tampilkan Finale →" },
+      { scene: "scene-memories", icon: "📸", title: "Memories", desc: "Menampilkan koleksi foto & cerita kenangan kalian berdua.", nextLabel: "Putar Video Kenangan →" },
+      { scene: "scene-video", icon: "🎬", title: "Video Kenangan", desc: "Video kenangan kalian sedang tampil di layar laptop. Tekan lanjut untuk penutup.", nextLabel: "Tampilkan Finale →" },
       { scene: "scene-finale", icon: "✨", title: "Finale", desc: "Halaman penutup Happy Anniversary sedang tampil di laptop.", nextLabel: "↻ Ulang dari Awal" }
     ];
 
     document.getElementById("gateTitle").textContent = CONFIG.gateTitle;
+    document.getElementById("flowersMessage").textContent = CONFIG.flowersMessage;
     document.getElementById("messagePhoto").src = CONFIG.message.photo;
     document.getElementById("messageCaption").textContent = CONFIG.message.caption;
     document.getElementById("letterHeading").textContent = CONFIG.message.heading;
@@ -932,9 +889,16 @@
         <figcaption class="polaroid-caption">${item.caption}</figcaption>
       </figure>
     `).join("");
-    document.getElementById("flowersMessage").textContent = CONFIG.flowersMessage;
-    document.getElementById("songEmbed").src = CONFIG.song.youtubeEmbedUrl;
-    document.getElementById("songNote").textContent = CONFIG.song.note;
+
+    // Render Video Kenangan
+    const videoContainer = document.getElementById("videoContainer");
+    if (CONFIG.memoryVideo.type === "youtube") {
+      videoContainer.innerHTML = `<iframe src="${CONFIG.memoryVideo.src}" title="Video Kenangan" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+    } else {
+      videoContainer.innerHTML = `<video id="memoryVideoPlayer" src="${CONFIG.memoryVideo.src}" controls playsinline></video>`;
+    }
+    document.getElementById("videoNote").textContent = CONFIG.memoryVideo.note;
+
     document.getElementById("scene-finale").style.backgroundImage = `url('${CONFIG.finale.bgImage}')`;
     document.getElementById("finaleNote").textContent = CONFIG.finale.note;
 
@@ -976,7 +940,7 @@
         scrollFloatPos = letterPaper.scrollTop;
       }
       scrollDelayTimer = setTimeout(() => {
-        const speedPerFrame = 0.48; // kecepatan baca halus
+        const speedPerFrame = 0.48;
         function tick() {
           if (isScrollPaused) return;
           const maxScroll = letterPaper.scrollHeight - letterPaper.clientHeight;
@@ -991,6 +955,9 @@
 
     function showScene(id) {
       stopLetterAutoScroll();
+      const vid = document.getElementById("memoryVideoPlayer");
+      if (vid && id !== "scene-video") vid.pause();
+
       document.querySelectorAll(".scene").forEach(s => s.classList.remove("active"));
       const target = document.getElementById(id);
       if (!target) return;
@@ -999,9 +966,7 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
       const activeIdx = SCENE_ORDER.indexOf(id);
       indicator.querySelectorAll(".dot").forEach((d, i) => d.classList.toggle("active", i === activeIdx));
-      if (id === "scene-message") {
-        startLetterAutoScroll(true);
-      }
+      if (id === "scene-message") startLetterAutoScroll(true);
       try { localStorage.setItem("anniversary_last_scene", id); } catch (_) {}
     }
 
@@ -1036,27 +1001,7 @@
       setTimeout(() => el.remove(), duration * 1000);
     }, 900);
 
-    const bgMusic = document.getElementById("bgMusic");
-    const audioToggle = document.getElementById("audioToggle");
-    if (CONFIG.bgMusicUrl) {
-      bgMusic.src = CONFIG.bgMusicUrl;
-      audioToggle.style.display = "inline-flex";
-    }
-    function toggleAudio() {
-      if (!CONFIG.bgMusicUrl) return;
-      if (bgMusic.paused) {
-        bgMusic.play().catch(() => {});
-        audioToggle.textContent = "♪ Musik: On";
-      } else {
-        bgMusic.pause();
-        audioToggle.textContent = "♪ Musik: Off";
-      }
-    }
-    audioToggle.addEventListener("click", toggleAudio);
-
-    // =========================================================================
     // KONEKSI REMOTE HP -> LAPTOP (PeerJS, Bertahap & Auto-Scroll)
-    // =========================================================================
     const modeOverlay = document.getElementById("modeOverlay");
     const remoteJoinOverlay = document.getElementById("remoteJoinOverlay");
     const remoteControlOverlay = document.getElementById("remoteControlOverlay");
@@ -1100,14 +1045,10 @@
     }
 
     function sendRemoteCommand(payload) {
-      if (activeConn && activeConn.open) {
-        activeConn.send(payload);
-      }
+      if (activeConn && activeConn.open) activeConn.send(payload);
     }
 
-    document.getElementById("chooseSoloBtn").addEventListener("click", () => {
-      modeOverlay.classList.add("hidden");
-    });
+    document.getElementById("chooseSoloBtn").addEventListener("click", () => modeOverlay.classList.add("hidden"));
 
     document.getElementById("chooseDisplayBtn").addEventListener("click", () => {
       modeOverlay.classList.add("hidden");
@@ -1116,9 +1057,7 @@
       displayBadgeText.textContent = "Kode HP: " + code + " (menunggu...)";
 
       peer = new Peer(PEER_PREFIX + code);
-      peer.on("open", () => {
-        displayBadgeText.textContent = "Kode HP: " + code;
-      });
+      peer.on("open", () => { displayBadgeText.textContent = "Kode HP: " + code; });
       peer.on("connection", conn => {
         activeConn = conn;
         displayStatusDot.classList.add("connected");
@@ -1127,18 +1066,11 @@
           if (data.type === "go") showScene(data.scene);
           if (data.type === "action") {
             if (data.action === "openEnvelope") triggerOpenEnvelope();
-            if (data.action === "toggleAudio") toggleAudio();
             if (data.action === "toggleScroll") {
-              if (isScrollPaused) {
-                startLetterAutoScroll(false);
-              } else {
-                isScrollPaused = true;
-                stopLetterAutoScroll();
-              }
+              if (isScrollPaused) startLetterAutoScroll(false);
+              else { isScrollPaused = true; stopLetterAutoScroll(); }
             }
-            if (data.action === "replayScroll") {
-              startLetterAutoScroll(true);
-            }
+            if (data.action === "replayScroll") startLetterAutoScroll(true);
           }
         });
         conn.on("close", () => {
@@ -1146,9 +1078,7 @@
           displayBadgeText.textContent = "Kode HP: " + code + " (terputus)";
         });
       });
-      peer.on("error", () => {
-        displayBadgeText.textContent = "Gagal koneksi PeerJS (cek internet)";
-      });
+      peer.on("error", () => { displayBadgeText.textContent = "Gagal koneksi PeerJS (cek internet)"; });
     });
 
     document.getElementById("chooseRemoteBtn").addEventListener("click", () => {
@@ -1163,10 +1093,7 @@
 
     document.getElementById("connectRemoteBtn").addEventListener("click", () => {
       const code = roomCodeInput.value.trim();
-      if (code.length !== 4) {
-        remoteJoinStatus.textContent = "Masukkan 4 digit kode dari laptop.";
-        return;
-      }
+      if (code.length !== 4) { remoteJoinStatus.textContent = "Masukkan 4 digit kode dari laptop."; return; }
       remoteJoinStatus.textContent = "Menghubungkan...";
       peer = new Peer();
       peer.on("open", () => {
@@ -1183,9 +1110,7 @@
           document.getElementById("remoteConnDot").classList.remove("connected");
         });
       });
-      peer.on("error", () => {
-        remoteJoinStatus.textContent = "Tidak bisa terhubung. Cek kode & internet.";
-      });
+      peer.on("error", () => { remoteJoinStatus.textContent = "Tidak bisa terhubung. Cek kode & internet."; });
     });
 
     remoteNextBtn.addEventListener("click", () => {
@@ -1221,10 +1146,6 @@
       remoteScrollPaused = false;
       remotePauseScrollBtn.textContent = "⏸ Jeda Scroll";
       sendRemoteCommand({ type: "action", action: "replayScroll" });
-    });
-
-    document.getElementById("remoteAudioBtn").addEventListener("click", () => {
-      sendRemoteCommand({ type: "action", action: "toggleAudio" });
     });
   </script>
 </body>
