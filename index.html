@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Anniversary, Love!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    :root {
+      --maroon-950: #240204;
+      --maroon-900: #3d0407;
+      --maroon-800: #5a080c;
+      --maroon-700: #7a0e14;
+      --cream: #fdf7ef;
+      --cream-warm: #f5e9da;
+      --paper-ink: #381214;
+      --gold: #d9b45b;
+      --gold-soft: rgba(217, 180, 91, 0.35);
+      --shadow-deep: 0 26px 60px rgba(0, 0, 0, 0.55);
+      --shadow-soft: 0 14px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100vw;
+      min-height: 100dvh;
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Playfair Display', Georgia, serif;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(180, 42, 52, 0.35), transparent 45%),
+        radial-gradient(circle at 80% 90%, rgba(122, 14, 20, 0.45), transparent 50%),
+        linear-gradient(160deg, var(--maroon-800), var(--maroon-900) 48%, var(--maroon-950));
+      color: var(--cream);
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+      background-size: 24px 24px;
+      z-index: 0;
+    }
+
+    body.display-only .nav-row,
+    body.display-only .top-bar,
+    body.display-only .preview-dock { display: none !important; }
+
+    body.video-cinema-active .top-bar,
+    body.video-cinema-active .corner-btn,
+    body.video-cinema-active .preview-dock,
+    body.video-cinema-active .remote-badge,
+    body.video-cinema-active .nav-row { opacity: 0 !important; pointer-events: none !important; }
+
+    .script { font-family: 'Great Vibes', cursive; font-weight: 400; line-height: 1.15; }
+    .sans { font-family: 'Poppins', sans-serif; }
+
+    /* Ambient particles */
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .ambient-particle {
+      position: absolute;
+      bottom: -30px;
+      opacity: 0;
+      animation: floatUp linear forwards;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25));
+    }
+
+    @keyframes floatUp {
+      0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.75); opacity: 0; }
+      18% { opacity: 0.65; }
+      55% { transform: translate3d(22px, -55vh, 0) rotate(110deg) scale(1); }
+      100% { transform: translate3d(-22px, -118vh, 0) rotate(220deg) scale(1.12); opacity: 0; }
+    }
+
+    /* TRANSISI VEIL SEDERHANA */
+    .transition-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 85;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      background:
+        radial-gradient(circle at center, rgba(122, 14, 20, 0.72), rgba(26, 2, 4, 0.96));
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s ease;
+    }
+
+    .transition-veil.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .transition-veil.closing {
+      opacity: 0;
+    }
+
+    .veil-emblem {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      z-index: 2;
+      font-size: 2.5rem;
+      color: var(--maroon-800);
+      background: rgba(253, 247, 239, 0.94);
+      border: 1.5px solid var(--gold);
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translate(-50%, -50%) scale(0.72);
+      opacity: 0;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+
+    .transition-veil.active .veil-emblem {
+      transform: translate(-50%, -50%) scale(1.04);
+      opacity: 1;
+    }
+
+    .transition-veil.closing .veil-emblem {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.22);
+    }
+
+    /* OVERLAY & MODE PICKER */
+    .overlay-panel {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(155, 28, 34, 0.48), transparent 56%),
+        linear-gradient(160deg, var(--maroon-800), var(--maroon-950));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .overlay-panel.hidden { display: none; }
+
+    .mode-card {
+      background: rgba(253, 247, 239, 0.08);
+      border: 1px solid rgba(217, 180, 91, 0.4);
+      border-radius: 26px;
+      padding: 36px 28px;
+      max-width: 420px;
+      width: 100%;
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow-deep);
+    }
+
+    .mode-card h1 { font-size: 3rem; margin-bottom: 8px; }
+    .mode-card p { font-family: 'Poppins', sans-serif; font-size: 0.85rem; color: rgba(253, 247, 239, 0.82); margin-bottom: 24px; line-height: 1.6; }
+    .mode-buttons { display: flex; flex-direction: column; gap: 12px; }
+
+    .mode-input {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(217, 180, 91, 0.55);
+      background: rgba(36, 2, 4, 0.72);
+      color: var(--cream);
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.15rem;
+      letter-spacing: 0.28em;
+      text-align: center;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    /* PREVIEW DOCK (MODE TANPA REMOTE) */
+    .preview-dock {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 66;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: calc(100vw - 24px);
+      padding: 8px 12px;
+      border-radius: 18px;
+      background: rgba(26, 2, 4, 0.86);
+      border: 1px solid rgba(217, 180, 91, 0.45);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+      font-family: 'Poppins', sans-serif;
+      transition: opacity 0.35s ease;
+    }
+
+    .preview-dock.show { display: inline-flex; }
+
+    .preview-chip {
+      border: 1px solid rgba(253, 247, 239, 0.22);
+      background: rgba(253, 247, 239, 0.06);
+      color: var(--cream);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .preview-chip:hover { background: rgba(217, 180, 91, 0.25); border-color: var(--gold); }
+    .preview-chip.active { background: var(--gold); color: var(--maroon-950); border-color: var(--gold); font-weight: 600; }
+    .preview-divider { width: 1px; height: 18px; background: rgba(253, 247, 239, 0.2); margin: 0 2px; }
+
+    /* ELEGAN REMOTE CONTROLLER DI HP */
+    .remote-shell {
+      max-width: 390px;
+      width: 100%;
+      background: linear-gradient(180deg, rgba(253, 247, 239, 0.12), rgba(253, 247, 239, 0.05));
+      border: 1px solid rgba(217, 180, 91, 0.45);
+      border-radius: 28px;
+      padding: 28px 24px 24px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .remote-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(253, 247, 239, 0.8);
+    }
+
+    .remote-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(20, 2, 3, 0.45);
+      border: 1px solid rgba(253, 247, 239, 0.14);
+    }
+
+    .remote-progress-bar {
+      width: 100%;
+      height: 5px;
+      background: rgba(253, 247, 239, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .remote-progress-fill {
+      height: 100%;
+      width: 14%;
+      background: linear-gradient(90deg, #b98d34, #f0d78c);
+      border-radius: 999px;
+      transition: width 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .remote-stage-card {
+      background: rgba(24, 2, 4, 0.42);
+      border: 1px solid rgba(217, 180, 91, 0.28);
+      border-radius: 20px;
+      padding: 24px 18px;
+    }
+
+    .remote-stage-icon { font-size: 2.5rem; margin-bottom: 8px; display: block; animation: gentleFloat 4.4s ease-in-out infinite; }
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .remote-stage-title { font-size: 2.15rem; color: var(--cream); margin-bottom: 6px; }
+    .remote-stage-desc { font-family: 'Poppins', sans-serif; font-size: 0.8rem; line-height: 1.55; color: rgba(253, 247, 239, 0.78); }
+
+    .remote-primary-btn {
+      width: 100%;
+      padding: 16px 20px;
+      border-radius: 18px;
+      border: none;
+      background: linear-gradient(135deg, #e7c979, #c4973b);
+      color: var(--maroon-950);
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.42);
+    }
+
+    .remote-primary-btn.hidden-during-video {
+      display: none !important;
+    }
+
+    .remote-video-lock-note {
+      display: none;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(217, 180, 91, 0.12);
+      border: 1px dashed rgba(217, 180, 91, 0.5);
+      color: var(--cream);
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.78rem;
+      line-height: 1.5;
+    }
+
+    .remote-video-lock-note.show {
+      display: block;
+    }
+
+    .remote-scroll-controls { display: none; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .remote-scroll-controls.show { display: grid; }
+
+    .remote-mini-btn {
+      padding: 11px 10px;
+      border-radius: 14px;
+      border: 1px solid rgba(253, 247, 239, 0.25);
+      background: rgba(253, 247, 239, 0.08);
+      color: var(--cream);
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.74rem;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+
+    .remote-footer-nav { display: flex; gap: 10px; justify-content: space-between; }
+    .remote-footer-nav .remote-mini-btn { flex: 1; }
+    .remote-footer-nav.hidden-during-video { display: none !important; }
+
+    .remote-badge {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 65;
+      background: rgba(36, 2, 4, 0.78);
+      border: 1px solid rgba(217, 180, 91, 0.45);
+      color: var(--cream);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      gap: 8px;
+      transition: opacity 0.35s ease;
+    }
+
+    .remote-badge.show { display: inline-flex; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #e6b800; }
+    .status-dot.connected { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+
+    /* Top Bar */
+    .top-bar {
+      position: fixed;
+      top: 16px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 60;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .top-bar > * { pointer-events: auto; }
+
+    .scene-indicator {
+      display: flex;
+      gap: 8px;
+      background: rgba(36, 2, 4, 0.55);
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(253, 247, 239, 0.2);
+      backdrop-filter: blur(8px);
+    }
+
+    .corner-btn {
+      position: fixed;
+      top: 16px;
+      z-index: 62;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(217, 180, 91, 0.45);
+      background: rgba(36, 2, 4, 0.62);
+      color: var(--cream);
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.35s ease;
+    }
+
+    .corner-btn:hover { background: var(--cream); color: var(--maroon-900); }
+    .audio-btn { left: 20px; }
+    .fullscreen-btn { right: 20px; }
+    body.display-only .corner-btn { opacity: 0.25; }
+    body.display-only .corner-btn:hover { opacity: 1; }
+
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(253, 247, 239, 0.3); transition: all 0.8s ease; cursor: pointer; }
+    .dot.active { width: 22px; border-radius: 999px; background: var(--gold); }
+
+    .btn {
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 10px 24px;
+      border-radius: 999px;
+      border: 1px solid rgba(253, 247, 239, 0.45);
+      background: rgba(36, 2, 4, 0.6);
+      color: var(--cream);
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:hover { background: var(--cream); color: var(--maroon-900); border-color: var(--cream); transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35); }
+    .btn-primary { background: linear-gradient(135deg, var(--gold), #b98d34); color: var(--maroon-950); border-color: transparent; font-weight: 500; }
+    .btn-primary:hover { background: linear-gradient(135deg, #e7c979, var(--gold)); color: var(--maroon-950); }
+
+    .nav-row { display: flex; gap: 14px; margin-top: 32px; flex-wrap: wrap; justify-content: center; z-index: 5; transition: opacity 0.35s ease; }
+
+    .scene {
+      display: none;
+      min-height: 100dvh;
+      width: 100vw;
+      padding: 72px 28px 92px;
+      position: relative;
+      z-index: 2;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: sceneEnter 1.05s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .scene.active { display: flex; }
+
+    @keyframes sceneEnter {
+      from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.985); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    /* 1. GATE / ENVELOPE */
+    .gate-ornament { width: 140px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin-bottom: 16px; opacity: 0.85; }
+    .gate-title { font-size: clamp(3rem, 8vw, 5.4rem); text-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); text-align: center; margin-bottom: 8px; }
+    .gate-sub { font-family: 'Poppins', sans-serif; font-size: 0.88rem; letter-spacing: 0.16em; text-transform: lowercase; color: rgba(253, 247, 239, 0.78); margin-bottom: 56px; text-align: center; }
+
+    .envelope-stage { perspective: 1400px; position: relative; padding-top: 90px; }
+    .envelope-aura { position: absolute; inset: 58px -32px -32px; border-radius: 28px; background: radial-gradient(circle, rgba(217, 180, 91, 0.28), transparent 72%); opacity: 0; transform: scale(0.92); pointer-events: none; transition: opacity 1.4s ease, transform 1.8s cubic-bezier(0.22, 1, 0.36, 1); }
+    .envelope-wrap.opening .envelope-aura { opacity: 1; transform: scale(1.16); }
+
+    .envelope-wrap { position: relative; width: min(370px, 88vw); height: 240px; cursor: pointer; transform-style: preserve-3d; animation: envelopeFloat 4.8s ease-in-out infinite; }
+    @keyframes envelopeFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    .envelope-shadow { position: absolute; left: 10%; right: 10%; bottom: -22px; height: 24px; background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55), transparent 72%); filter: blur(5px); transition: transform 1.5s ease, opacity 1.5s ease; }
+    .envelope-wrap.opening .envelope-shadow { transform: scaleX(1.14); opacity: 0.85; }
+    .envelope-back { position: absolute; inset: 0; background: linear-gradient(155deg, #6e0d12, #430407); border-radius: 12px; border: 1px solid rgba(255, 226, 226, 0.18); box-shadow: var(--shadow-deep); z-index: 1; }
+    .envelope-slot { position: absolute; left: 14px; right: 14px; bottom: 8px; height: 222px; overflow: hidden; border-radius: 10px; z-index: 2; pointer-events: none; transition: height 0.01s linear 1.55s; }
+    .envelope-wrap.opening .envelope-slot { overflow: visible; }
+    .envelope-letter { position: absolute; left: 6px; right: 6px; bottom: 6px; height: 176px; background: linear-gradient(180deg, #fffcf7, var(--cream)); border-radius: 10px; padding: 18px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: var(--maroon-800); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28); border: 1.5px solid var(--gold); transform: translateY(156px); opacity: 0; z-index: 2; transition: transform 1.95s cubic-bezier(0.22, 1, 0.36, 1) 1.55s, opacity 0.9s ease 1.55s; }
+    .letter-tag { font-family: 'Poppins', sans-serif; font-size: 0.65rem; letter-spacing: 0.22em; text-transform: uppercase; color: #9e6b43; margin-bottom: 4px; }
+    .envelope-letter .script { font-size: 2.35rem; color: var(--maroon-800); }
+    .letter-quote { font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-size: 0.95rem; color: var(--paper-ink); margin-top: 6px; }
+    .envelope-letter small { font-family: 'Poppins', sans-serif; font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: #8b5659; margin-top: 6px; }
+    .envelope-pocket { position: absolute; inset: 0; background: linear-gradient(180deg, #7c1015 0%, #58070b 100%); clip-path: polygon(0 40%, 50% 66%, 100% 40%, 100% 100%, 0 100%); border-radius: 12px; z-index: 4; border-top: 1px solid rgba(255, 230, 230, 0.16); transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1) 1.35s; }
+    .envelope-flap { position: absolute; inset: 0; background: linear-gradient(180deg, #9c1a20, #6f0d12); clip-path: polygon(0 0, 100% 0, 50% 58%); transform-origin: top center; transition: transform 1.65s cubic-bezier(0.22, 1, 0.36, 1) 0.25s; z-index: 5; border-radius: 12px 12px 0 0; backface-visibility: hidden; }
+    .wax-seal { position: absolute; top: 56%; left: 50%; transform: translate(-50%, -50%); width: 68px; height: 68px; border-radius: 50%; background: radial-gradient(circle at 32% 28%, #d43740, #6d0b10 72%); border: 2px solid var(--gold); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), inset 0 2px 6px rgba(255, 220, 220, 0.3); display: flex; align-items: center; justify-content: center; color: var(--gold); font-size: 1.5rem; z-index: 6; animation: pulseSeal 4s ease-in-out infinite; transition: opacity 0.7s ease, transform 0.7s ease; }
+    @keyframes pulseSeal { 0%, 100% { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), 0 0 0 0 rgba(217, 180, 91, 0.45); } 50% { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), 0 0 0 16px rgba(217, 180, 91, 0); } }
+    .envelope-wrap.opening { animation: none; }
+    .envelope-wrap.opening .wax-seal { opacity: 0; animation: none; transform: translate(-50%, -50%) scale(0.45); pointer-events: none; }
+    .envelope-wrap.opening .envelope-flap { transform: rotateX(180deg); z-index: 0; opacity: 0.35; }
+    .envelope-wrap.opening .envelope-pocket { transform: translateY(16px); }
+    .envelope-wrap.opening .envelope-letter { opacity: 1; z-index: 3; transform: translateY(-128px); }
+
+    /* 2. HUB */
+    .section-title { font-size: clamp(2.8rem, 6.5vw, 4.6rem); text-align: center; text-shadow: 0 6px 24px rgba(0, 0, 0, 0.42); margin-bottom: 6px; }
+    .section-sub { font-family: 'Poppins', sans-serif; font-size: 0.88rem; letter-spacing: 0.08em; color: rgba(253, 247, 239, 0.74); margin-bottom: 40px; text-align: center; }
+    .gifts-grid { display: grid; grid-template-columns: repeat(3, minmax(210px, 255px)); gap: 26px; max-width: 860px; width: 100%; }
+    .gift-card { background: linear-gradient(180deg, var(--cream), var(--cream-warm)); color: var(--paper-ink); border-radius: 18px; padding: 34px 22px 28px; text-align: center; cursor: pointer; box-shadow: var(--shadow-soft); border: 1.5px solid rgba(217, 180, 91, 0.4); opacity: 0; transform: translateY(24px); transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.9s ease, border-color 0.9s ease, opacity 1s ease; }
+    .scene.active .gift-card { opacity: 1; transform: translateY(0); }
+    .scene.active .gift-card:nth-child(1) { transition-delay: 0.2s; }
+    .scene.active .gift-card:nth-child(2) { transition-delay: 0.45s; }
+    .scene.active .gift-card:nth-child(3) { transition-delay: 0.7s; }
+    .gift-card.selected-pulse { transform: translateY(-14px) scale(1.08) !important; border-color: var(--gold); box-shadow: 0 0 0 6px rgba(217, 180, 91, 0.35), 0 30px 60px rgba(0, 0, 0, 0.6); }
+    .gift-card::after { content: 'Open →'; display: inline-block; margin-top: 16px; font-family: 'Poppins', sans-serif; font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--maroon-700); border-bottom: 1px solid transparent; transition: border-color 0.35s ease; }
+    .gift-card:hover { transform: translateY(-10px) rotate(-1deg); box-shadow: 0 26px 48px rgba(0, 0, 0, 0.45); border-color: var(--gold); }
+    .gift-card:hover::after { border-color: var(--maroon-700); }
+    .gift-svg { width: 68px; height: 68px; margin: 0 auto 16px; display: block; }
+    .gift-card h3 { font-size: 2.15rem; color: var(--maroon-800); margin-bottom: 6px; }
+    .gift-card p { font-family: 'Poppins', sans-serif; font-size: 0.8rem; color: #70474a; line-height: 1.5; }
+
+    /* 3. FLOWERS */
+    .gingham-frame { max-width: 920px; width: 100%; padding: 24px; border-radius: 22px; background-color: var(--cream-warm); background-image: linear-gradient(90deg, rgba(122, 14, 20, 0.2) 50%, transparent 50%), linear-gradient(rgba(122, 14, 20, 0.2) 50%, transparent 50%); background-size: 38px 38px; box-shadow: var(--shadow-deep); }
+    .flowers-inner { background: var(--cream); color: var(--paper-ink); border-radius: 14px; padding: 40px 36px; display: grid; grid-template-columns: 1fr 1.2fr; gap: 32px; align-items: center; border: 1px solid var(--gold-soft); }
+    .bouquet-box { display: flex; justify-content: center; align-items: center; padding: 4px; }
+    .rose-bouquet-svg { width: 100%; max-width: 260px; height: auto; overflow: visible; filter: drop-shadow(0 12px 24px rgba(56, 18, 20, 0.16)); }
+    .rose-stem { stroke-dasharray: 180; stroke-dashoffset: 180; }
+    .rose-leaf-anim, .rose-bloom-anim { transform: scale(0); opacity: 0; }
+    .rose-sparkle-anim { opacity: 0; }
+    .scene.active .rose-stem { animation: drawRoseStem 1.7s ease forwards; }
+    .scene.active .stem-a { animation-delay: 0.2s; }
+    .scene.active .stem-b { animation-delay: 0.45s; }
+    .scene.active .stem-c { animation-delay: 0.7s; }
+    .scene.active .stem-d { animation-delay: 0.95s; }
+    .scene.active .rose-leaf-anim { animation: popRoseScale 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; animation-delay: 1.25s; }
+    .scene.active .rose-bloom-anim { animation: bloomRoseScale 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .scene.active .bloom-r1 { animation-delay: 1.55s; }
+    .scene.active .bloom-w1 { animation-delay: 1.9s; }
+    .scene.active .bloom-w2 { animation-delay: 2.2s; }
+    .scene.active .bloom-r2 { animation-delay: 2.5s; }
+    .scene.active .bloom-r3 { animation-delay: 2.8s; }
+    .scene.active .rose-sparkle-anim { animation: twinkleRose 3s ease-in-out infinite; animation-delay: 3.15s; }
+    @keyframes drawRoseStem { to { stroke-dashoffset: 0; } }
+    @keyframes popRoseScale { to { transform: scale(1); opacity: 1; } }
+    @keyframes bloomRoseScale { 0% { transform: scale(0); opacity: 0; } 75% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes twinkleRose { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+    .bouquet-note h2 { font-size: 2.9rem; color: var(--maroon-800); margin-bottom: 12px; }
+    .bouquet-note p { line-height: 1.85; font-size: 1.05rem; margin-bottom: 14px; }
+
+    /* 4. MESSAGE */
+    .message-layout { display: grid; grid-template-columns: 340px 1fr; gap: 40px; max-width: 1080px; width: 100%; align-items: center; }
+    .polaroid { background: #fff; padding: 12px 12px 18px; border-radius: 3px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45); color: var(--paper-ink); text-align: center; position: relative; transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.65s ease; }
+    .polaroid::before { content: ''; position: absolute; top: -12px; left: 50%; transform: translateX(-50%) rotate(-2deg); width: 84px; height: 22px; background: rgba(245, 226, 186, 0.78); border-left: 1px dashed rgba(120, 80, 40, 0.22); border-right: 1px dashed rgba(120, 80, 40, 0.22); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14); }
+    .polaroid:hover { transform: rotate(0deg) translateY(-12px) scale(1.055) !important; box-shadow: 0 34px 62px rgba(0, 0, 0, 0.62), 0 0 0 3px rgba(217, 180, 91, 0.45); z-index: 6; }
+    .polaroid img { width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block; background: #e9d9c8; }
+    .letter-paper { background: repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, rgba(122, 14, 20, 0.06) 32px), var(--cream); color: var(--paper-ink); padding: 40px 36px; border-radius: 14px; box-shadow: var(--shadow-deep); max-height: 74dvh; overflow-y: auto; line-height: 2; border-top: 6px solid var(--maroon-700); scrollbar-width: thin; scrollbar-color: rgba(122, 14, 20, 0.35) transparent; }
+    .letter-paper h2 { font-size: 2.7rem; color: var(--maroon-800); margin-bottom: 14px; }
+    .letter-paper p { margin-bottom: 18px; font-size: 1.04rem; }
+    .letter-sign { margin-top: 24px; text-align: right; font-size: 2rem; color: var(--maroon-700); }
+
+    /* 5. MEMORIES */
+    .memories-wrap { max-width: 1180px; width: 100%; }
+    .memories-scroll-box { max-height: 74dvh; overflow-y: auto; padding: 18px 16px 38px; border-radius: 20px; scrollbar-width: thin; scrollbar-color: rgba(217, 180, 91, 0.5) transparent; }
+    .memories-top { display: grid; grid-template-columns: 225px 1fr; gap: 32px; align-items: start; margin-bottom: 46px; }
+    .filmstrip { background: #17090a; padding: 14px 12px; border-radius: 10px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow-deep); border-left: 7px dashed rgba(253, 247, 239, 0.3); border-right: 7px dashed rgba(253, 247, 239, 0.3); }
+    .filmstrip img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 5px; animation: filmPopRelief 4.8s ease-in-out infinite; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.6s ease; }
+    .filmstrip img:nth-child(2) { animation-delay: 0.9s; }
+    .filmstrip img:nth-child(3) { animation-delay: 1.8s; }
+    .filmstrip img:nth-child(4) { animation-delay: 2.7s; }
+    .filmstrip img:nth-child(5) { animation-delay: 3.6s; }
+    .filmstrip img:hover { transform: translateY(-6px) scale(1.1); box-shadow: 0 18px 34px rgba(0, 0, 0, 0.65), 0 0 0 2px rgba(217, 180, 91, 0.55); z-index: 4; }
+    @keyframes filmPopRelief { 0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45); } 50% { transform: translateY(-6px) scale(1.045); box-shadow: 0 18px 28px rgba(0, 0, 0, 0.62), 0 0 14px rgba(217, 180, 91, 0.25); } }
+    .memory-story-card { background: var(--cream); color: var(--paper-ink); padding: 34px 32px; border-radius: 16px; box-shadow: var(--shadow-soft); border: 1px solid var(--gold-soft); line-height: 1.9; }
+    .memory-story-card h3 { font-size: 2.25rem; color: var(--maroon-800); margin-bottom: 10px; }
+    .memory-story-card p { margin-bottom: 14px; }
+    .collage-stage { position: relative; padding: 20px 8px 20px; perspective: 1200px; }
+    .collage-connector { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; opacity: 0.45; }
+    .collage-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; position: relative; z-index: 1; }
+    .collage-grid .polaroid.pop-relief { animation: polaroidReliefA 5.4s ease-in-out infinite; }
+    .collage-grid .polaroid.pop-relief:nth-child(3n+2) { animation: polaroidReliefB 6s ease-in-out infinite 1s; }
+    .collage-grid .polaroid.pop-relief:nth-child(3n) { animation: polaroidReliefC 5.6s ease-in-out infinite 2s; }
+    @keyframes polaroidReliefA { 0%, 100% { transform: rotate(-2.5deg) translateY(0) scale(1); box-shadow: 0 18px 34px rgba(0, 0, 0, 0.42); } 50% { transform: rotate(-1deg) translateY(-13px) scale(1.045); box-shadow: 0 34px 58px rgba(0, 0, 0, 0.62), 0 0 22px rgba(217, 180, 91, 0.24); } }
+    @keyframes polaroidReliefB { 0%, 100% { transform: rotate(2.2deg) translateY(14px) scale(1); box-shadow: 0 18px 34px rgba(0, 0, 0, 0.42); } 50% { transform: rotate(0.8deg) translateY(0px) scale(1.05); box-shadow: 0 36px 60px rgba(0, 0, 0, 0.64), 0 0 24px rgba(217, 180, 91, 0.28); } }
+    @keyframes polaroidReliefC { 0%, 100% { transform: rotate(-1.8deg) translateY(-2px) scale(1); box-shadow: 0 18px 34px rgba(0, 0, 0, 0.42); } 50% { transform: rotate(-3.2deg) translateY(-16px) scale(1.045); box-shadow: 0 34px 58px rgba(0, 0, 0, 0.62), 0 0 22px rgba(217, 180, 91, 0.24); } }
+
+    /* 6. VIDEO KENANGAN + ZOOM FULLSCREEN + TIRAI */
+    .video-card {
+      max-width: 960px;
+      width: 100%;
+      background: var(--cream);
+      color: var(--paper-ink);
+      border-radius: 18px;
+      padding: 32px;
+      box-shadow: var(--shadow-deep);
+      text-align: center;
+      border: 1px solid var(--gold-soft);
+      transition: opacity 0.45s ease;
+    }
+
+    .video-card h2 { font-size: 2.9rem; color: var(--maroon-800); margin-bottom: 18px; }
+    .video-frame {
+      width: 100%;
+      aspect-ratio: 16/9;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #17090a;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+      position: relative;
+      cursor: pointer;
+    }
+
+    .video-frame video,
+    .video-frame iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      object-fit: cover;
+    }
+
+    .video-play-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: radial-gradient(circle, rgba(20, 2, 3, 0.28), rgba(20, 2, 3, 0.62));
+      color: var(--cream);
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transition: opacity 0.4s ease;
+    }
+
+    .video-play-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .video-play-circle {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), #b98d34);
+      color: var(--maroon-950);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .video-note { font-size: 0.92rem; color: #6b4144; }
+
+    /* Cinema Zoom & Tirai Overlay */
+    .cinema-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 92;
+      background: #090102;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    .cinema-stage.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    .cinema-viewport {
+      width: min(82vw, 960px);
+      aspect-ratio: 16/9;
+      border-radius: 18px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85);
+      border: 1px solid rgba(217, 180, 91, 0.45);
+      transform: scale(0.72);
+      transition: transform 2.1s cubic-bezier(0.22, 1, 0.36, 1), width 2.1s cubic-bezier(0.22, 1, 0.36, 1), height 2.1s cubic-bezier(0.22, 1, 0.36, 1), border-radius 2.1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cinema-stage.zooming .cinema-viewport,
+    .cinema-stage.fullscreen-ready .cinema-viewport {
+      width: 100vw;
+      height: 100dvh;
+      max-width: 100vw;
+      aspect-ratio: auto;
+      border-radius: 0;
+      transform: scale(1);
+    }
+
+    .cinema-viewport video,
+    .cinema-viewport iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      object-fit: cover;
+      background: #000;
+    }
+
+    /* Efek Tirai Kebuka */
+    .cinema-curtain {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+      display: flex;
+    }
+
+    .curtain-panel {
+      flex: 1;
+      height: 100%;
+      position: relative;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 220, 175, 0.08) 0px,
+          rgba(255, 220, 175, 0.08) 10px,
+          rgba(16, 1, 3, 0.48) 22px,
+          rgba(96, 10, 16, 0.96) 44px
+        ),
+        linear-gradient(180deg, #7a0e14, #3d0407 55%, #1d0103);
+      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.65);
+      transition: transform 2.05s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .curtain-left {
+      transform: translateX(0%);
+      border-right: 2px solid rgba(217, 180, 91, 0.55);
+    }
+
+    .curtain-right {
+      transform: translateX(0%);
+      border-left: 2px solid rgba(217, 180, 91, 0.55);
+    }
+
+    .cinema-stage.curtain-open .curtain-left {
+      transform: translateX(-102%);
+    }
+
+    .cinema-stage.curtain-open .curtain-right {
+      transform: translateX(102%);
+    }
+
+    .cinema-caption {
+      position: fixed;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 8;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(20, 2, 3, 0.72);
+      border: 1px solid rgba(217, 180, 91, 0.4);
+      color: var(--cream);
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.76rem;
+      letter-spacing: 0.1em;
+      opacity: 1;
+      transition: opacity 0.6s ease;
+      pointer-events: none;
+    }
+
+    .cinema-caption.fade-out {
+      opacity: 0;
+    }
+
+    /* 7. FINALE */
+    .finale-scene { background-size: cover; background-position: center; text-align: center; padding: 40px 20px; }
+    .finale-scene::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(36, 2, 4, 0.58), rgba(20, 2, 3, 0.78)); z-index: 1; }
+    .finale-content { position: relative; z-index: 3; max-width: 740px; }
+    .finale-content h1 { font-size: clamp(2.8rem, 8.5vw, 5.4rem); letter-spacing: 0.1em; margin-bottom: 16px; text-shadow: 0 10px 34px rgba(0, 0, 0, 0.7); }
+    .finale-content p { font-size: 1.12rem; line-height: 1.85; color: rgba(253, 247, 239, 0.92); }
+
+    @media print {
+      .top-bar, .corner-btn, .ambient-layer, .nav-row, .remote-badge, .overlay-panel, .transition-veil, .preview-dock, .cinema-stage { display: none !important; }
+      body { background: #fff; color: #222; }
+      .scene { display: none !important; }
+      #scene-message { display: flex !important; padding: 0; }
+      .letter-paper { max-height: none; overflow: visible; box-shadow: none; }
+    }
+
+    @media (max-width: 860px) {
+      .gifts-grid { grid-template-columns: 1fr; max-width: 330px; }
+      .message-layout, .memories-top, .flowers-inner { grid-template-columns: 1fr; }
+      .filmstrip { flex-direction: row; overflow-x: auto; }
+      .filmstrip img { width: 145px; flex-shrink: 0; }
+      .collage-connector { display: none; }
+      .collage-grid { grid-template-columns: 1fr; max-width: 290px; margin: 0 auto; }
+      .collage-grid .polaroid.pop-relief, .collage-grid .polaroid.pop-relief:nth-child(3n+2), .collage-grid .polaroid.pop-relief:nth-child(3n) { animation: polaroidMobileRelief 5s ease-in-out infinite; }
+    }
+
+    @keyframes polaroidMobileRelief { 0%, 100% { transform: rotate(-1.5deg) translateY(0) scale(1); } 50% { transform: rotate(0deg) translateY(-10px) scale(1.035); } }
+  </style>
+</head>
+<body>
+  <div class="ambient-layer" id="ambientLayer"></div>
+
+  <!-- TRANSISI VEIL SEDERHANA -->
+  <div class="transition-veil" id="transitionVeil">
+    <span class="veil-emblem" id="veilEmblem">🌹</span>
+  </div>
+
+  <!-- CINEMA ZOOM + TIRAI FULLSCREEN -->
+  <div class="cinema-stage" id="cinemaStage" aria-hidden="true">
+    <div class="cinema-viewport" id="cinemaViewport">
+      <div class="cinema-curtain" id="cinemaCurtain">
+        <div class="curtain-panel curtain-left"></div>
+        <div class="curtain-panel curtain-right"></div>
+      </div>
+      <div id="cinemaMediaSlot" style="width:100%;height:100%;"></div>
+    </div>
+    <div class="cinema-caption" id="cinemaCaption">Membuka tirai & zoom ke layar penuh...</div>
+  </div>
+
+  <button class="corner-btn audio-btn" id="audioToggleBtn" type="button">♪ Audio: Off</button>
+  <button class="corner-btn fullscreen-btn" id="fullscreenBtn" type="button">⛶ Fullscreen</button>
+
+  <!-- PILIH MODE -->
+  <div class="overlay-panel" id="modeOverlay">
+    <div class="mode-card">
+      <h1 class="script">Happy Anniversary</h1>
+      <p>Pilih perangkat ini dipakai sebagai apa (PIN Connect: <strong>010126</strong>):</p>
+      <div class="mode-buttons">
+        <button class="btn btn-primary" id="chooseDisplayBtn" type="button">💻 Tampilkan di Laptop (Full Screen)</button>
+        <button class="btn" id="chooseRemoteBtn" type="button">📱 Remote di HP (PIN 010126)</button>
+        <button class="btn" id="chooseSoloBtn" type="button" style="opacity:0.85;font-size:0.72rem;">👁 Preview Langsung (Tanpa Remote)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PREVIEW DOCK (MUNCUL SAAT MODE TANPA REMOTE) -->
+  <div class="preview-dock" id="previewDock" aria-label="Kontrol preview tanpa remote">
+    <button class="preview-chip active" data-preview-scene="scene-gate" type="button">Amplop</button>
+    <button class="preview-chip" data-preview-scene="scene-hub" type="button">Hub</button>
+    <button class="preview-chip" data-preview-scene="scene-flowers" type="button">Flowers</button>
+    <button class="preview-chip" data-preview-scene="scene-message" type="button">Message</button>
+    <button class="preview-chip" data-preview-scene="scene-memories" type="button">Memories</button>
+    <button class="preview-chip" data-preview-scene="scene-video" type="button">Video</button>
+    <button class="preview-chip" data-preview-scene="scene-finale" type="button">Finale</button>
+    <span class="preview-divider"></span>
+    <button class="preview-chip" id="previewOpenEnvelopeBtn" type="button">✉ Buka</button>
+    <button class="preview-chip" id="previewToggleScrollBtn" type="button">⏸ Scroll</button>
+    <button class="preview-chip" id="previewReplayScrollBtn" type="button">↻ Top</button>
+    <button class="preview-chip" id="previewSwitchModeBtn" type="button">Mode</button>
+  </div>
+
+  <!-- INPUT PIN 6 DIGIT DI HP -->
+  <div class="overlay-panel hidden" id="remoteJoinOverlay">
+    <div class="mode-card">
+      <h1 class="script">Remote HP</h1>
+      <p>PIN Connect sudah diset ke <strong>010126</strong>. Tekan hubungkan:</p>
+      <input class="mode-input" id="roomCodeInput" type="text" inputmode="numeric" maxlength="6" value="010126" placeholder="010126" />
+      <div class="mode-buttons">
+        <button class="btn btn-primary" id="connectRemoteBtn" type="button">Hubungkan ke Laptop</button>
+        <button class="btn" id="backToModeBtn" type="button">← Kembali</button>
+      </div>
+      <p id="remoteJoinStatus" style="margin-top:14px;margin-bottom:0;font-size:0.78rem;color:var(--gold);"></p>
+    </div>
+  </div>
+
+  <!-- PANEL REMOTE ELEGAN & BERTAHAP DI HP -->
+  <div class="overlay-panel hidden" id="remoteControlOverlay">
+    <div class="remote-shell">
+      <div class="remote-top">
+        <span id="remoteStepCounter">Langkah 1 / 7</span>
+        <span class="remote-status-pill">
+          <span class="status-dot connected" id="remoteConnDot"></span>
+          <span id="remoteConnText">Terhubung</span>
+        </span>
+      </div>
+
+      <div class="remote-progress-bar">
+        <div class="remote-progress-fill" id="remoteProgressFill"></div>
+      </div>
+
+      <div class="remote-stage-card">
+        <span class="remote-stage-icon" id="remoteStageIcon">💌</span>
+        <h2 class="script remote-stage-title" id="remoteStageTitle">Pembukaan</h2>
+        <p class="remote-stage-desc" id="remoteStageDesc">Layar laptop menampilkan amplop. Tekan tombol di bawah untuk membukanya.</p>
+      </div>
+
+      <div class="remote-video-lock-note" id="remoteVideoLockNote">
+        🎬 Video sedang diputar di laptop... Tombol navigasi disembunyikan sementara dan akan muncul otomatis setelah video selesai.
+      </div>
+
+      <button class="remote-primary-btn" id="remoteNextBtn" type="button">Buka Amplop →</button>
+
+      <div class="remote-scroll-controls" id="remoteScrollControls">
+        <button class="remote-mini-btn" id="remotePauseScrollBtn" type="button">⏸ Jeda Scroll</button>
+        <button class="remote-mini-btn" id="remoteReplayScrollBtn" type="button">↻ Scroll dari Atas</button>
+      </div>
+
+      <div class="remote-footer-nav" id="remoteFooterNav">
+        <button class="remote-mini-btn" id="remotePrevBtn" type="button">← Sebelumnya</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BADGE PIN DI LAPTOP -->
+  <div class="remote-badge" id="displayBadge">
+    <span class="status-dot" id="displayStatusDot"></span>
+    <span id="displayBadgeText">PIN HP: 010126</span>
+  </div>
+
+  <div class="top-bar">
+    <div class="scene-indicator" id="sceneIndicator" aria-label="Navigasi halaman"></div>
+  </div>
+
+  <!-- 1. PEMBUKAAN AMPLOP -->
+  <section class="scene active" id="scene-gate">
+    <div class="gate-ornament"></div>
+    <h1 class="script gate-title" id="gateTitle">Happy Anniversary, Love!</h1>
+    <p class="gate-sub">tap the envelope for the surprise...</p>
+
+    <div class="envelope-stage">
+      <div class="envelope-aura"></div>
+      <div class="envelope-wrap" id="envelopeBtn" role="button" tabindex="0" aria-label="Buka amplop">
+        <div class="envelope-shadow"></div>
+        <div class="envelope-back"></div>
+        <div class="envelope-slot">
+          <div class="envelope-letter">
+            <span class="letter-tag">Special Letter</span>
+            <span class="script">For You</span>
+            <p class="letter-quote">Happy Anniversary, Love</p>
+            <small>with all my love</small>
+          </div>
+        </div>
+        <div class="envelope-pocket"></div>
+        <div class="envelope-flap"></div>
+        <div class="wax-seal">❤</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. GIFT MENU -->
+  <section class="scene" id="scene-hub">
+    <h2 class="script section-title">Gifts for you</h2>
+    <p class="section-sub">pilih satu per satu ya...</p>
+
+    <div class="gifts-grid">
+      <div class="gift-card" data-go="scene-flowers">
+        <svg class="gift-svg" viewBox="0 0 64 64" fill="none">
+          <path d="M32 54V30" stroke="#4a6b4e" stroke-width="3" stroke-linecap="round" />
+          <circle cx="32" cy="22" r="9" fill="#9b1c22" />
+          <circle cx="22" cy="28" r="7" fill="#fdf7ef" stroke="#d9b45b" stroke-width="1.5" />
+          <circle cx="42" cy="28" r="7" fill="#fdf7ef" stroke="#d9b45b" stroke-width="1.5" />
+          <circle cx="32" cy="22" r="3.5" fill="#d9b45b" />
+          <path d="M24 44L32 54L40 44" fill="#d9b45b" />
+        </svg>
+        <h3 class="script">Flowers</h3>
+        <p>Buket mawar merah & putih</p>
+      </div>
+
+      <div class="gift-card" data-go="scene-message">
+        <svg class="gift-svg" viewBox="0 0 64 64" fill="none">
+          <rect x="6" y="14" width="52" height="36" rx="5" fill="#7a0e14" />
+          <path d="M6 18L32 36L58 18" stroke="#fdf7ef" stroke-width="2.5" stroke-linejoin="round" />
+          <circle cx="32" cy="34" r="6" fill="#d9b45b" />
+        </svg>
+        <h3 class="script">Message</h3>
+        <p>Pesan singkat yang ditulis dari hati</p>
+      </div>
+
+      <div class="gift-card" data-go="scene-memories">
+        <svg class="gift-svg" viewBox="0 0 64 64" fill="none">
+          <rect x="8" y="16" width="48" height="34" rx="6" fill="#7a0e14" />
+          <circle cx="32" cy="33" r="10" fill="#fdf7ef" />
+          <circle cx="32" cy="33" r="5" fill="#3d0407" />
+          <rect x="22" y="10" width="20" height="8" rx="3" fill="#d9b45b" />
+        </svg>
+        <h3 class="script">Memories</h3>
+        <p>Foto & video kenangan kita</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. FLOWERS -->
+  <section class="scene" id="scene-flowers">
+    <div class="gingham-frame">
+      <div class="flowers-inner">
+        <div class="bouquet-box">
+          <svg class="rose-bouquet-svg" viewBox="0 0 240 270" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path class="rose-stem stem-a" d="M120 210 C118 162, 118 122, 120 74" stroke="#3f6b47" stroke-width="4.5" stroke-linecap="round"/>
+            <path class="rose-stem stem-b" d="M114 210 C96 168, 78 136, 68 104" stroke="#3f6b47" stroke-width="4" stroke-linecap="round"/>
+            <path class="rose-stem stem-c" d="M126 210 C144 168, 162 136, 172 104" stroke="#3f6b47" stroke-width="4" stroke-linecap="round"/>
+            <path class="rose-stem stem-d" d="M120 210 C108 175, 98 152, 94 134" stroke="#4d7b55" stroke-width="3.5" stroke-linecap="round"/>
+            <g transform="translate(115, 152)"><g class="rose-leaf-anim"><path d="M0 14 C-26 10, -40 -6, -44 -20 C-20 -20, -6 -6, 0 14 Z" fill="#53825b"/></g></g>
+            <g transform="translate(125, 150)"><g class="rose-leaf-anim"><path d="M0 12 C26 8, 40 -8, 44 -22 C20 -22, 6 -8, 0 12 Z" fill="#446d4b"/></g></g>
+            <path d="M72 192 L168 192 L140 256 L100 256 Z" fill="#ebd6bc" stroke="#d9b45b" stroke-width="2"/>
+            <path d="M84 192 L120 248 L156 192 Z" fill="#f7ead8"/>
+            <path d="M120 224 C104 214, 92 220, 94 231 C96 240, 110 236, 120 224 Z" fill="#7a0e14"/>
+            <path d="M120 224 C136 214, 148 220, 146 231 C144 240, 130 236, 120 224 Z" fill="#9b1c22"/>
+            <circle cx="120" cy="224" r="6" fill="#d9b45b"/>
+            <g transform="translate(120, 74)"><g class="rose-bloom-anim bloom-r1"><circle cx="0" cy="0" r="28" fill="#8b1118"/><path d="M-24 -6 C-26 -28, 26 -28, 24 -6 C28 14, 12 28, 0 28 C-12 28, -28 14, -24 -6 Z" fill="#b31c25"/><path d="M-16 -4 C-17 -18, 17 -18, 16 -4 C18 9, 8 18, 0 18 C-8 18, -18 9, -16 -4 Z" fill="#d32d38"/><path d="M-8 -2 C-8 -10, 8 -10, 8 -2 C9 6, 4 10, 0 10 C-4 10, -9 6, -8 -2 Z" fill="#68090f"/></g></g>
+            <g transform="translate(68, 104)"><g class="rose-bloom-anim bloom-w1"><circle cx="0" cy="0" r="23" fill="#e8dccb"/><path d="M-20 -5 C-21 -23, 21 -23, 20 -5 C23 11, 10 23, 0 23 C-10 23, -23 11, -20 -5 Z" fill="#ffffff" stroke="#d8c8b4" stroke-width="1.2"/><path d="M-12 -3 C-13 -14, 13 -14, 12 -3 C14 7, 6 14, 0 14 C-6 14, -14 7, -12 -3 Z" fill="#f6efe5"/><path d="M-5 -1 C-5 -8, 5 -8, 5 -1 C6 5, 2 8, 0 8 C-2 8, -6 5, -5 -1 Z" fill="#d4be9f"/></g></g>
+            <g transform="translate(172, 104)"><g class="rose-bloom-anim bloom-w2"><circle cx="0" cy="0" r="23" fill="#e8dccb"/><path d="M-20 -5 C-21 -23, 21 -23, 20 -5 C23 11, 10 23, 0 23 C-10 23, -23 11, -20 -5 Z" fill="#ffffff" stroke="#d8c8b4" stroke-width="1.2"/><path d="M-12 -3 C-13 -14, 13 -14, 12 -3 C14 7, 6 14, 0 14 C-6 14, -14 7, -12 -3 Z" fill="#f6efe5"/><path d="M-5 -1 C-5 -8, 5 -8, 5 -1 C6 5, 2 8, 0 8 C-2 8, -6 5, -5 -1 Z" fill="#d4be9f"/></g></g>
+            <g transform="translate(94, 134)"><g class="rose-bloom-anim bloom-r2"><circle cx="0" cy="0" r="22" fill="#8b1118"/><path d="M-19 -5 C-20 -22, 20 -22, 19 -5 C22 11, 9 22, 0 22 C-9 22, -22 11, -19 -5 Z" fill="#b81f28"/><path d="M-10 -2 C-11 -13, 11 -13, 10 -2 C12 7, 5 13, 0 13 C-5 13, -12 7, -10 -2 Z" fill="#68090f"/></g></g>
+            <g transform="translate(146, 132)"><g class="rose-bloom-anim bloom-r3"><circle cx="0" cy="0" r="22" fill="#8b1118"/><path d="M-19 -5 C-20 -22, 20 -22, 19 -5 C22 11, 9 22, 0 22 C-9 22, -22 11, -19 -5 Z" fill="#b81f28"/><path d="M-10 -2 C-11 -13, 11 -13, 10 -2 C12 7, 5 13, 0 13 C-5 13, -12 7, -10 -2 Z" fill="#68090f"/></g></g>
+            <path class="rose-sparkle-anim" d="M36 52 L39 60 L47 63 L39 66 L36 74 L33 66 L25 63 L33 60 Z" fill="#d9b45b"/>
+            <path class="rose-sparkle-anim" d="M204 48 L206 54 L212 56 L206 58 L204 64 L202 58 L196 56 L202 54 Z" fill="#d9b45b"/>
+          </svg>
+        </div>
+
+        <div class="bouquet-note">
+          <h2 class="script">Flowers for you</h2>
+          <p id="flowersMessage"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn" data-go="scene-hub" type="button">← Back</button>
+      <button class="btn btn-primary" data-go="scene-message" type="button">Next: Message →</button>
+    </div>
+  </section>
+
+  <!-- 4. MESSAGE -->
+  <section class="scene" id="scene-message">
+    <div class="message-layout">
+      <figure class="polaroid" style="transform: rotate(-3deg);">
+        <img id="messagePhoto" alt="Foto kita" />
+      </figure>
+
+      <article class="letter-paper" id="letterPaper">
+        <h2 class="script" id="letterHeading">Dear Love,</h2>
+        <div id="letterBody"></div>
+        <div class="script letter-sign" id="letterSign">Yours always</div>
+      </article>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn" data-go="scene-flowers" type="button">← Back</button>
+      <button class="btn btn-primary" data-go="scene-memories" type="button">Next: Memories →</button>
+    </div>
+  </section>
+
+  <!-- 5. MEMORIES -->
+  <section class="scene" id="scene-memories">
+    <div class="memories-wrap">
+      <h2 class="script section-title">Memories Made With You</h2>
+      <p class="section-sub">every little moment means everything</p>
+
+      <div class="memories-scroll-box" id="memoriesScrollBox">
+        <div class="memories-top">
+          <div class="filmstrip" id="filmstripContainer"></div>
+          <div class="memory-story-card">
+            <h3 class="script">Little Timeline</h3>
+            <div id="memoriesStory"></div>
+          </div>
+        </div>
+
+        <div class="collage-stage">
+          <svg class="collage-connector" viewBox="0 0 900 420" preserveAspectRatio="none">
+            <path d="M 140 100 Q 300 30, 450 115 T 760 95 M 140 310 Q 300 240, 450 325 T 760 305" fill="none" stroke="#d9b45b" stroke-width="2.5" stroke-dasharray="8 8" />
+          </svg>
+          <div class="collage-grid" id="collageContainer"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn" data-go="scene-message" type="button">← Back</button>
+      <button class="btn btn-primary" data-go="scene-video" type="button">Next: Video Kenangan →</button>
+    </div>
+  </section>
+
+  <!-- 6. VIDEO KENANGAN -->
+  <section class="scene" id="scene-video">
+    <div class="video-card">
+      <h2 class="script">Video Kenangan Kita</h2>
+      <div class="video-frame" id="videoContainer"></div>
+      <p class="sans video-note" id="videoNote"></p>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn" data-go="scene-memories" type="button">← Back</button>
+      <button class="btn btn-primary" id="playCinemaVideoBtn" type="button">▶ Putar Fullscreen</button>
+      <button class="btn btn-primary" data-go="scene-finale" type="button">Next: Finale →</button>
+    </div>
+  </section>
+
+  <!-- 7. FINALE -->
+  <section class="scene finale-scene" id="scene-finale">
+    <div class="finale-content">
+      <h1>HAPPY ANNIVERSARY</h1>
+      <p id="finaleNote"></p>
+      <div class="nav-row">
+        <button class="btn btn-primary" data-go="scene-gate" type="button">↻ Replay</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const CONNECT_PIN = "010126";
+
+    const CONFIG = {
+      gateTitle: "Happy Anniversary, Love!",
+      bgMusicUrl: "audiopiano.mp3",
+      flowersMessage: "Mawar merah dan putih ini buat kamu—semoga setiap hari kita selalu penuh kehangatan dan kejujuran.",
+      message: {
+        photo: "https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=700&q=80",
+        heading: "Dear Love,",
+        sign: "— Yours always",
+        paragraphs: [
+          "Terima kasih sudah selalu ada, menemani hari-hari biasa sampai jadi terasa spesial.",
+          "Walau kadang jarak atau kesibukan bikin kita cuma bisa ketemu sebentar, setiap cerita bareng kamu selalu jadi bagian favoritku.",
+          "Aku masih ingat betapa sederhananya momen pertama kita ngobrol lama tanpa sadar waktu. Dari hal-hal kecil seperti itu, semuanya berubah jadi kenangan yang selalu pengin aku ulang.",
+          "Semoga di tahun-tahun berikutnya kita tetap bisa jalan bareng, tumbuh bareng, saling mengerti saat lelah, dan merayakan setiap hal baik sekecil apa pun.",
+          "Kalau nanti ada hari yang berat, ingat ya, kamu selalu punya tempat untuk pulang dan bercerita."
+        ]
+      },
+      memories: {
+        paragraphs: [
+          "Setiap foto di sini punya ceritanya sendiri—mulai dari ketawa hal-hal receh sampai momen kecil yang ternyata selalu bikin kangen. Terima kasih sudah jadi partner terbaikku.",
+          "Dari perjalanan singkat, kopi sore, sampai obrolan larut malam yang bikin lupa waktu, semuanya terasa lebih hangat saat dijalani bareng kamu.",
+          "Semoga album kenangan ini terus bertambah halaman demi halaman di tahun-tahun yang akan datang."
+        ],
+        filmstrip: [
+          "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=500&q=80",
+          "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=500&q=80",
+          "https://images.unsplash.com/photo-1529333166437-7750a6dd5a70?auto=format&fit=crop&w=500&q=80",
+          "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=500&q=80",
+          "https://images.unsplash.com/photo-1494774157365-9e04c6720e47?auto=format&fit=crop&w=500&q=80"
+        ],
+        collage: [
+          "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=600&q=80",
+          "https://images.unsplash.com/photo-1494774157365-9e04c6720e47?auto=format&fit=crop&w=600&q=80",
+          "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=600&q=80",
+          "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=600&q=80",
+          "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=600&q=80",
+          "https://images.unsplash.com/photo-1529333166437-7750a6dd5a70?auto=format&fit=crop&w=600&q=80"
+        ]
+      },
+      memoryVideo: {
+        type: "mp4",
+        src: "videos/kenangan.mp4",
+        fallbackDurationSec: 12,
+        note: "Potongan kecil momen kita yang selalu pengin aku simpan selamanya."
+      },
+      finale: {
+        bgImage: "https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=1400&q=80",
+        note: "Terima kasih untuk semua cerita sampai hari ini. Happy Anniversary, Love."
+      }
+    };
+
+    const SCENE_ORDER = ["scene-gate", "scene-hub", "scene-flowers", "scene-message", "scene-memories", "scene-video", "scene-finale"];
+
+    const REMOTE_STEPS = [
+      { scene: "scene-gate", icon: "💌", emblem: "💌", title: "Pembukaan", desc: "Layar laptop menampilkan amplop. Tekan tombol di bawah untuk membukanya.", nextLabel: "Buka Amplop →", nextAction: "openEnvelope" },
+      { scene: "scene-hub", icon: "🎁", emblem: "🎁", title: "Gift Menu", desc: "Tiga kado sudah muncul di laptop. Tekan lanjut untuk masuk ke Flowers.", nextLabel: "Buka Flowers →" },
+      { scene: "scene-flowers", icon: "🌹", emblem: "🌹", title: "Flowers", desc: "Animasi buket mawar merah & putih mekar perlahan di layar laptop.", nextLabel: "Lanjut ke Message →" },
+      { scene: "scene-message", icon: "📜", emblem: "📜", title: "Message", desc: "Laptop otomatis scroll surat perlahan. Gunakan kontrol di bawah jika perlu.", nextLabel: "Lanjut ke Memories →" },
+      { scene: "scene-memories", icon: "📸", emblem: "📸", title: "Memories", desc: "Foto timbul-timbul & auto-scroll aktif di laptop. Gunakan kontrol di bawah jika perlu.", nextLabel: "Putar Video Kenangan →", nextAction: "playCinemaVideo" },
+      { scene: "scene-video", icon: "🎬", emblem: "🎬", title: "Video Kenangan", desc: "Video sedang diputar fullscreen di laptop. Tombol next muncul otomatis setelah selesai.", nextLabel: "Tampilkan Finale →" },
+      { scene: "scene-finale", icon: "✨", emblem: "❤", title: "Finale", desc: "Halaman penutup Happy Anniversary sedang tampil di laptop.", nextLabel: "↻ Ulang dari Awal" }
+    ];
+
+    document.getElementById("gateTitle").textContent = CONFIG.gateTitle;
+    document.getElementById("flowersMessage").textContent = CONFIG.flowersMessage;
+    document.getElementById("messagePhoto").src = CONFIG.message.photo;
+    document.getElementById("letterHeading").textContent = CONFIG.message.heading;
+    document.getElementById("letterSign").textContent = CONFIG.message.sign;
+    document.getElementById("letterBody").innerHTML = CONFIG.message.paragraphs.map(p => `<p>${p}</p>`).join("");
+    document.getElementById("memoriesStory").innerHTML = CONFIG.memories.paragraphs.map(p => `<p>${p}</p>`).join("");
+    document.getElementById("filmstripContainer").innerHTML = CONFIG.memories.filmstrip.map(src => `<img src="${src}" alt="Kenangan" loading="lazy" />`).join("");
+    document.getElementById("collageContainer").innerHTML = CONFIG.memories.collage.map(src => `<figure class="polaroid pop-relief"><img src="${src}" alt="Kenangan" loading="lazy" /></figure>`).join("");
+
+    const videoContainer = document.getElementById("videoContainer");
+    videoContainer.innerHTML = `
+      <video id="memoryVideoPlayer" src="${CONFIG.memoryVideo.src}" preload="metadata" playsinline></video>
+      <div class="video-play-overlay" id="videoPlayOverlay">
+        <div class="video-play-circle">▶</div>
+        <span>Putar Fullscreen & Buka Tirai</span>
+      </div>
+    `;
+    document.getElementById("videoNote").textContent = CONFIG.memoryVideo.note;
+    document.getElementById("scene-finale").style.backgroundImage = `url('${CONFIG.finale.bgImage}')`;
+    document.getElementById("finaleNote").textContent = CONFIG.finale.note;
+
+    // TRANSISI VEIL SEDERHANA
+    const transitionVeil = document.getElementById("transitionVeil");
+    const veilEmblem = document.getElementById("veilEmblem");
+    let isTransitioning = false;
+
+    function playTransitionAndGo(targetId, emblem = "🌹") {
+      if (isTransitioning) return;
+      isTransitioning = true;
+
+      const currentActive = document.querySelector(".scene.active");
+      const targetCard = currentActive && currentActive.id === "scene-hub"
+        ? currentActive.querySelector(`.gift-card[data-go="${targetId}"]`)
+        : null;
+      if (targetCard) targetCard.classList.add("selected-pulse");
+
+      veilEmblem.textContent = emblem;
+      transitionVeil.classList.remove("closing");
+      transitionVeil.classList.add("active");
+
+      setTimeout(() => {
+        showScene(targetId);
+        if (targetCard) targetCard.classList.remove("selected-pulse");
+      }, 520);
+
+      setTimeout(() => {
+        transitionVeil.classList.add("closing");
+      }, 820);
+
+      setTimeout(() => {
+        transitionVeil.classList.remove("active", "closing");
+        isTransitioning = false;
+      }, 1450);
+    }
+
+    // FULLSCREEN
+    const fullscreenBtn = document.getElementById("fullscreenBtn");
+    function enterFullscreen() {
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+      if (req && !document.fullscreenElement && !document.webkitFullscreenElement) req.call(el).catch(() => {});
+    }
+    fullscreenBtn.addEventListener("click", () => {
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) enterFullscreen();
+      else {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+        if (exit) exit.call(document).catch(() => {});
+      }
+    });
+    document.addEventListener("fullscreenchange", () => {
+      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      fullscreenBtn.textContent = isFs ? "✕ Exit Fullscreen" : "⛶ Fullscreen";
+    });
+
+    // AUDIO BACKSOUND
+    const audioToggleBtn = document.getElementById("audioToggleBtn");
+    let bgAudioEl = null;
+    let ambientCtx = null;
+    let ambientMaster = null;
+    let reverbNode = null;
+    let musicLoopTimer = null;
+    let keepAliveTimer = null;
+    let musicStarted = false;
+    let musicMuted = false;
+
+    function updateAudioBtnLabel() {
+      audioToggleBtn.textContent = (musicStarted && !musicMuted) ? "♪ Audio: On" : "♪ Audio: Off";
+    }
+
+    function setBacksoundVolume(targetVol = 0.72) {
+      if (bgAudioEl && bgAudioEl.dataset.ready === "1") {
+        bgAudioEl.volume = musicMuted ? 0 : targetVol;
+      }
+      if (ambientMaster && ambientCtx && ambientCtx.state !== "closed") {
+        const gainVal = musicMuted ? 0.0001 : Math.max(0.0001, targetVol * 0.85);
+        ambientMaster.gain.setTargetAtTime(gainVal, ambientCtx.currentTime, 0.25);
+      }
+    }
+
+    function createSoftReverb(ctx) {
+      const len = Math.floor(ctx.sampleRate * 2.1);
+      const impulse = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const data = impulse.getChannelData(ch);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+        }
+      }
+      const convolver = ctx.createConvolver();
+      convolver.buffer = impulse;
+      return convolver;
+    }
+
+    function playRomanticPianoNote(ctx, dest, reverb, freq, startTime, duration, velocity = 0.25, isMelody = true) {
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const env = ctx.createGain();
+      const revSend = ctx.createGain();
+
+      osc1.type = isMelody ? "triangle" : "sine";
+      osc2.type = "sine";
+      osc1.frequency.setValueAtTime(freq, startTime);
+      osc2.frequency.setValueAtTime(freq, startTime);
+      osc2.detune.setValueAtTime(isMelody ? 4.5 : -3.5, startTime);
+
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(isMelody ? freq * 4.8 : freq * 2.6, startTime);
+      filter.frequency.exponentialRampToValueAtTime(isMelody ? freq * 1.6 : freq * 1.1, startTime + duration);
+
+      const peak = musicMuted ? 0.0001 : velocity;
+      env.gain.setValueAtTime(0.0001, startTime);
+      env.gain.linearRampToValueAtTime(peak, startTime + (isMelody ? 0.035 : 0.08));
+      env.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+      revSend.gain.value = isMelody ? 0.36 : 0.24;
+
+      osc1.connect(filter);
+      osc2.connect(filter);
+      filter.connect(env);
+      env.connect(dest);
+      env.connect(revSend);
+      revSend.connect(reverb);
+
+      osc1.start(startTime);
+      osc2.start(startTime);
+      osc1.stop(startTime + duration + 0.08);
+      osc2.stop(startTime + duration + 0.08);
+    }
+
+    async function startFallbackPiano() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!ambientCtx) {
+          ambientCtx = new AudioCtx();
+          ambientMaster = ambientCtx.createGain();
+          ambientMaster.gain.value = 0.62;
+
+          reverbNode = createSoftReverb(ambientCtx);
+          const reverbGain = ambientCtx.createGain();
+          reverbGain.gain.value = 0.45;
+          reverbNode.connect(reverbGain);
+          reverbGain.connect(ambientMaster);
+
+          ambientMaster.connect(ambientCtx.destination);
+        }
+        if (ambientCtx.state === "suspended") await ambientCtx.resume();
+
+        if (!musicLoopTimer) {
+          const bars = [
+            { bass: [174.61, 261.63, 329.63, 440.00, 261.63, 329.63], pad: [174.61, 261.63, 329.63, 440.00], melody: [{ f: 659.25, t: 0.0, d: 1.35, v: 0.24 }, { f: 587.33, t: 1.15, d: 0.75, v: 0.19 }, { f: 523.25, t: 1.85, d: 1.65, v: 0.26 }, { f: 659.25, t: 3.1, d: 1.1, v: 0.21 }] },
+            { bass: [164.81, 246.94, 329.63, 392.00, 246.94, 329.63], pad: [164.81, 246.94, 329.63, 392.00], melody: [{ f: 783.99, t: 0.0, d: 1.4, v: 0.25 }, { f: 659.25, t: 1.2, d: 1.1, v: 0.22 }, { f: 587.33, t: 2.25, d: 1.85, v: 0.24 }] },
+            { bass: [146.83, 220.00, 261.63, 349.23, 220.00, 261.63], pad: [146.83, 220.00, 261.63, 349.23], melody: [{ f: 523.25, t: 0.0, d: 1.1, v: 0.22 }, { f: 587.33, t: 0.95, d: 0.95, v: 0.23 }, { f: 698.46, t: 1.85, d: 1.4, v: 0.27 }, { f: 659.25, t: 3.05, d: 1.2, v: 0.22 }] },
+            { bass: [130.81, 196.00, 261.63, 329.63, 196.00, 261.63], pad: [130.81, 196.00, 261.63, 329.63], melody: [{ f: 523.25, t: 0.0, d: 2.2, v: 0.26 }, { f: 493.88, t: 2.0, d: 2.2, v: 0.21 }] }
+          ];
+          let barIdx = 0;
+          const barDuration = 4.2;
+
+          const scheduleBar = () => {
+            if (!ambientCtx || ambientCtx.state === "closed") return;
+            const bar = bars[barIdx % bars.length];
+            const now = ambientCtx.currentTime + 0.05;
+
+            bar.pad.forEach((freq, i) => {
+              const osc = ambientCtx.createOscillator();
+              const env = ambientCtx.createGain();
+              osc.type = "sine";
+              osc.frequency.setValueAtTime(freq, now);
+              osc.detune.setValueAtTime(i % 2 === 0 ? -6 : 6, now);
+              const peak = musicMuted ? 0.0001 : 0.065;
+              env.gain.setValueAtTime(0.0001, now);
+              env.gain.linearRampToValueAtTime(peak, now + 1.5);
+              env.gain.exponentialRampToValueAtTime(0.0001, now + barDuration + 0.9);
+              osc.connect(env);
+              env.connect(reverbNode);
+              osc.start(now);
+              osc.stop(now + barDuration + 1.0);
+            });
+
+            bar.bass.forEach((freq, i) => {
+              const t = now + (i * barDuration) / bar.bass.length;
+              playRomanticPianoNote(ambientCtx, ambientMaster, reverbNode, freq, t, 1.55, i === 0 ? 0.2 : 0.11, false);
+            });
+
+            bar.melody.forEach((note) => {
+              playRomanticPianoNote(ambientCtx, ambientMaster, reverbNode, note.f, now + note.t, note.d, note.v, true);
+            });
+
+            barIdx++;
+            musicLoopTimer = setTimeout(scheduleBar, barDuration * 1000);
+          };
+          scheduleBar();
+        }
+      } catch (_) {}
+    }
+
+    function ensureKeepAlive() {
+      if (keepAliveTimer) return;
+      keepAliveTimer = setInterval(async () => {
+        if (!musicStarted || musicMuted) return;
+        if (bgAudioEl && bgAudioEl.dataset.ready === "1" && bgAudioEl.paused) {
+          await bgAudioEl.play().catch(() => {});
+        }
+        if (ambientCtx && ambientCtx.state === "suspended") {
+          await ambientCtx.resume().catch(() => {});
+        }
+      }, 2500);
+    }
+
+    async function startAutoBacksound() {
+      musicMuted = false;
+      musicStarted = true;
+      ensureKeepAlive();
+
+      if (CONFIG.bgMusicUrl) {
+        if (!bgAudioEl) {
+          bgAudioEl = new Audio(encodeURI(CONFIG.bgMusicUrl));
+          bgAudioEl.loop = true;
+          bgAudioEl.preload = "auto";
+          bgAudioEl.volume = 0.72;
+          bgAudioEl.addEventListener("canplaythrough", () => { bgAudioEl.dataset.ready = "1"; });
+          bgAudioEl.addEventListener("ended", () => {
+            if (!musicMuted) {
+              bgAudioEl.currentTime = 0;
+              bgAudioEl.play().catch(() => {});
+            }
+          });
+          bgAudioEl.addEventListener("error", () => {
+            bgAudioEl.dataset.ready = "0";
+            startFallbackPiano();
+          });
+        }
+        try {
+          await bgAudioEl.play();
+          bgAudioEl.dataset.ready = "1";
+          setBacksoundVolume(0.72);
+          updateAudioBtnLabel();
+          return;
+        } catch (_) {
+          await startFallbackPiano();
+          updateAudioBtnLabel();
+          return;
+        }
+      }
+
+      await startFallbackPiano();
+      updateAudioBtnLabel();
+    }
+
+    audioToggleBtn.addEventListener("click", async () => {
+      if (!musicStarted) { await startAutoBacksound(); return; }
+      musicMuted = !musicMuted;
+      if (bgAudioEl && bgAudioEl.dataset.ready === "1") {
+        if (musicMuted) bgAudioEl.pause();
+        else bgAudioEl.play().catch(() => {});
+      }
+      if (ambientCtx && !musicMuted && ambientCtx.state === "suspended") await ambientCtx.resume().catch(() => {});
+      setBacksoundVolume(0.72);
+      updateAudioBtnLabel();
+    });
+
+    const indicator = document.getElementById("sceneIndicator");
+    SCENE_ORDER.forEach((id, idx) => {
+      const dot = document.createElement("span");
+      dot.className = "dot" + (idx === 0 ? " active" : "");
+      dot.addEventListener("click", () => {
+        if (document.body.classList.contains("display-only")) return;
+        playTransitionAndGo(id, "🌹");
+      });
+      indicator.appendChild(dot);
+    });
+
+    const letterPaper = document.getElementById("letterPaper");
+    const memoriesScrollBox = document.getElementById("memoriesScrollBox");
+    const scrollControllers = {
+      "scene-message": { el: letterPaper, speed: 0.26, rafId: null, timer: null, paused: false, pos: 0 },
+      "scene-memories": { el: memoriesScrollBox, speed: 0.28, rafId: null, timer: null, paused: false, pos: 0 }
+    };
+
+    function stopAutoScroll(sceneId) {
+      const ctrl = scrollControllers[sceneId];
+      if (!ctrl) return;
+      if (ctrl.timer) { clearTimeout(ctrl.timer); ctrl.timer = null; }
+      if (ctrl.rafId) { cancelAnimationFrame(ctrl.rafId); ctrl.rafId = null; }
+    }
+    function stopAllAutoScroll() { Object.keys(scrollControllers).forEach(stopAutoScroll); }
+
+    function startAutoScroll(sceneId, resetTop = true) {
+      const ctrl = scrollControllers[sceneId];
+      if (!ctrl || !ctrl.el) return;
+      stopAutoScroll(sceneId);
+      ctrl.paused = false;
+      if (resetTop) { ctrl.el.scrollTop = 0; ctrl.pos = 0; } else { ctrl.pos = ctrl.el.scrollTop; }
+      ctrl.timer = setTimeout(() => {
+        function tick() {
+          if (ctrl.paused) return;
+          const maxScroll = ctrl.el.scrollHeight - ctrl.el.clientHeight;
+          if (maxScroll <= 0 || ctrl.pos >= maxScroll) return;
+          ctrl.pos += ctrl.speed;
+          ctrl.el.scrollTop = ctrl.pos;
+          ctrl.rafId = requestAnimationFrame(tick);
+        }
+        ctrl.rafId = requestAnimationFrame(tick);
+      }, resetTop ? 1500 : 200);
+    }
+
+    function getActiveScrollSceneId() {
+      const active = document.querySelector(".scene.active");
+      return active && scrollControllers[active.id] ? active.id : null;
+    }
+
+    const previewDock = document.getElementById("previewDock");
+    const previewToggleScrollBtn = document.getElementById("previewToggleScrollBtn");
+
+    function syncPreviewDockState(sceneId) {
+      previewDock.querySelectorAll("[data-preview-scene]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.previewScene === sceneId);
+      });
+      const ctrl = scrollControllers[sceneId];
+      previewToggleScrollBtn.textContent = ctrl && ctrl.paused ? "▶ Scroll" : "⏸ Scroll";
+    }
+
+    // CINEMA VIDEO ZOOM + TIRAI + LOCK REMOTE
+    const cinemaStage = document.getElementById("cinemaStage");
+    const cinemaMediaSlot = document.getElementById("cinemaMediaSlot");
+    const cinemaCaption = document.getElementById("cinemaCaption");
+    let cinemaPlaying = false;
+    let cinemaFallbackTimer = null;
+    let cinemaOpenTimer = null;
+    let cinemaPlayTimer = null;
+
+    function setRemoteVideoLock(locked) {
+      const nextBtn = document.getElementById("remoteNextBtn");
+      const footerNav = document.getElementById("remoteFooterNav");
+      const lockNote = document.getElementById("remoteVideoLockNote");
+      if (!nextBtn || !footerNav || !lockNote) return;
+      nextBtn.classList.toggle("hidden-during-video", locked);
+      footerNav.classList.toggle("hidden-during-video", locked);
+      lockNote.classList.toggle("show", locked);
+    }
+
+    function notifyRemoteVideoState(state) {
+      if (activeConn && activeConn.open) {
+        activeConn.send({ type: "videoState", state });
+      }
+    }
+
+    function closeCinemaStage(goNextAfter = false) {
+      if (cinemaFallbackTimer) { clearTimeout(cinemaFallbackTimer); cinemaFallbackTimer = null; }
+      if (cinemaOpenTimer) { clearTimeout(cinemaOpenTimer); cinemaOpenTimer = null; }
+      if (cinemaPlayTimer) { clearTimeout(cinemaPlayTimer); cinemaPlayTimer = null; }
+
+      const vid = cinemaMediaSlot.querySelector("video");
+      if (vid) vid.pause();
+
+      cinemaStage.classList.remove("active", "zooming", "fullscreen-ready", "curtain-open");
+      cinemaStage.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("video-cinema-active");
+      cinemaPlaying = false;
+
+      if (musicStarted && !musicMuted) setBacksoundVolume(0.72);
+      setRemoteVideoLock(false);
+      notifyRemoteVideoState("ended");
+
+      if (goNextAfter) {
+        currentRemoteStep = 6;
+        renderRemoteStep();
+        playTransitionAndGo("scene-finale", "❤");
+      }
+    }
+
+    function playCinemaVideoSequence() {
+      if (cinemaPlaying) return;
+      cinemaPlaying = true;
+      showScene("scene-video");
+      document.body.classList.add("video-cinema-active");
+      setBacksoundVolume(0.16);
+      setRemoteVideoLock(true);
+      notifyRemoteVideoState("playing");
+
+      cinemaMediaSlot.innerHTML = `<video id="cinemaVideoPlayer" src="${CONFIG.memoryVideo.src}" playsinline preload="auto"></video>`;
+      const cinemaVid = document.getElementById("cinemaVideoPlayer");
+
+      cinemaStage.classList.remove("zooming", "fullscreen-ready", "curtain-open");
+      cinemaCaption.classList.remove("fade-out");
+      cinemaCaption.textContent = "Zoom ke layar penuh & membuka tirai...";
+      cinemaStage.classList.add("active");
+      cinemaStage.setAttribute("aria-hidden", "false");
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          cinemaStage.classList.add("zooming");
+          cinemaStage.classList.add("curtain-open");
+        });
+      });
+
+      const onVideoFinished = () => closeCinemaStage(true);
+      if (cinemaVid) {
+        cinemaVid.addEventListener("ended", onVideoFinished, { once: true });
+        cinemaVid.addEventListener("error", () => {
+          cinemaFallbackTimer = setTimeout(onVideoFinished, CONFIG.memoryVideo.fallbackDurationSec * 1000);
+        }, { once: true });
+      }
+
+      cinemaOpenTimer = setTimeout(() => {
+        cinemaStage.classList.add("fullscreen-ready");
+        cinemaCaption.classList.add("fade-out");
+      }, 2150);
+
+      cinemaPlayTimer = setTimeout(() => {
+        if (!cinemaVid) {
+          cinemaFallbackTimer = setTimeout(onVideoFinished, CONFIG.memoryVideo.fallbackDurationSec * 1000);
+          return;
+        }
+        cinemaVid.play().catch(() => {
+          cinemaFallbackTimer = setTimeout(onVideoFinished, CONFIG.memoryVideo.fallbackDurationSec * 1000);
+        });
+      }, 2250);
+    }
+
+    function showScene(id) {
+      stopAllAutoScroll();
+      if (id !== "scene-video" && cinemaPlaying) closeCinemaStage(false);
+      const vid = document.getElementById("memoryVideoPlayer");
+      if (vid && id !== "scene-video") vid.pause();
+      if (musicStarted && !musicMuted) setBacksoundVolume(0.72);
+
+      document.querySelectorAll(".scene").forEach(s => s.classList.remove("active"));
+      const target = document.getElementById(id);
+      if (!target) return;
+      void target.offsetWidth;
+      target.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      const activeIdx = SCENE_ORDER.indexOf(id);
+      indicator.querySelectorAll(".dot").forEach((d, i) => d.classList.toggle("active", i === activeIdx));
+      syncPreviewDockState(id);
+      if (scrollControllers[id]) startAutoScroll(id, true);
+    }
+
+    document.getElementById("playCinemaVideoBtn").addEventListener("click", () => {
+      if (document.body.classList.contains("display-only")) return;
+      playCinemaVideoSequence();
+    });
+
+    document.getElementById("videoPlayOverlay").addEventListener("click", () => {
+      if (document.body.classList.contains("display-only")) return;
+      playCinemaVideoSequence();
+    });
+
+    document.querySelectorAll("[data-go]").forEach(el => {
+      el.addEventListener("click", () => {
+        if (document.body.classList.contains("display-only")) return;
+        playTransitionAndGo(el.dataset.go, "🌹");
+      });
+    });
+
+    const envelopeBtn = document.getElementById("envelopeBtn");
+    let isOpeningEnvelope = false;
+    function triggerOpenEnvelope() {
+      if (isOpeningEnvelope) return;
+      isOpeningEnvelope = true;
+      showScene("scene-gate");
+      envelopeBtn.classList.add("opening");
+      setTimeout(() => {
+        playTransitionAndGo("scene-hub", "🌸");
+        setTimeout(() => { envelopeBtn.classList.remove("opening"); isOpeningEnvelope = false; }, 1800);
+      }, 3900);
+    }
+    envelopeBtn.addEventListener("click", () => {
+      if (document.body.classList.contains("display-only")) return;
+      triggerOpenEnvelope();
+    });
+
+    const ambientLayer = document.getElementById("ambientLayer");
+    const symbols = ["❤", "✦", "❀", "♥"];
+    setInterval(() => {
+      const el = document.createElement("span");
+      el.className = "ambient-particle";
+      const sym = symbols[Math.floor(Math.random() * symbols.length)];
+      el.textContent = sym;
+      el.style.left = Math.random() * 100 + "vw";
+      el.style.fontSize = 11 + Math.random() * 14 + "px";
+      el.style.color = sym === "✦" ? "rgba(217,180,91,0.55)" : "rgba(255,196,202,0.5)";
+      const duration = 10 + Math.random() * 6;
+      el.style.animationDuration = duration + "s";
+      ambientLayer.appendChild(el);
+      setTimeout(() => el.remove(), duration * 1000);
+    }, 1800);
+
+    // KONEKSI REMOTE HP -> LAPTOP (PIN 010126) & PREVIEW TANPA REMOTE
+    const modeOverlay = document.getElementById("modeOverlay");
+    const remoteJoinOverlay = document.getElementById("remoteJoinOverlay");
+    const remoteControlOverlay = document.getElementById("remoteControlOverlay");
+    const displayBadge = document.getElementById("displayBadge");
+    const displayBadgeText = document.getElementById("displayBadgeText");
+    const displayStatusDot = document.getElementById("displayStatusDot");
+    const roomCodeInput = document.getElementById("roomCodeInput");
+    const remoteJoinStatus = document.getElementById("remoteJoinStatus");
+
+    const remoteStepCounter = document.getElementById("remoteStepCounter");
+    const remoteProgressFill = document.getElementById("remoteProgressFill");
+    const remoteStageIcon = document.getElementById("remoteStageIcon");
+    const remoteStageTitle = document.getElementById("remoteStageTitle");
+    const remoteStageDesc = document.getElementById("remoteStageDesc");
+    const remoteNextBtn = document.getElementById("remoteNextBtn");
+    const remotePrevBtn = document.getElementById("remotePrevBtn");
+    const remoteScrollControls = document.getElementById("remoteScrollControls");
+    const remotePauseScrollBtn = document.getElementById("remotePauseScrollBtn");
+    const remoteReplayScrollBtn = document.getElementById("remoteReplayScrollBtn");
+
+    let peer = null;
+    let activeConn = null;
+    let currentRemoteStep = 0;
+    let remoteScrollPaused = false;
+    const PEER_PREFIX = "anniv-adam-pin-";
+
+    function renderRemoteStep() {
+      const step = REMOTE_STEPS[currentRemoteStep];
+      remoteStepCounter.textContent = `Langkah ${currentRemoteStep + 1} / ${REMOTE_STEPS.length}`;
+      remoteProgressFill.style.width = `${((currentRemoteStep + 1) / REMOTE_STEPS.length) * 100}%`;
+      remoteStageIcon.textContent = step.icon;
+      remoteStageTitle.textContent = step.title;
+      remoteStageDesc.textContent = step.desc;
+      remoteNextBtn.textContent = step.nextLabel;
+      remotePrevBtn.style.visibility = currentRemoteStep === 0 ? "hidden" : "visible";
+      const hasScroll = step.scene === "scene-message" || step.scene === "scene-memories";
+      remoteScrollControls.classList.toggle("show", hasScroll);
+      if (hasScroll) { remoteScrollPaused = false; remotePauseScrollBtn.textContent = "⏸ Jeda Scroll"; }
+    }
+
+    function sendRemoteCommand(payload) {
+      if (activeConn && activeConn.open) activeConn.send(payload);
+    }
+
+    document.getElementById("chooseSoloBtn").addEventListener("click", async () => {
+      document.body.classList.remove("display-only");
+      displayBadge.classList.remove("show");
+      previewDock.classList.add("show");
+      await startAutoBacksound();
+      modeOverlay.classList.add("hidden");
+      syncPreviewDockState(document.querySelector(".scene.active")?.id || "scene-gate");
+    });
+
+    previewDock.querySelectorAll("[data-preview-scene]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        playTransitionAndGo(btn.dataset.previewScene, "🌹");
+      });
+    });
+
+    document.getElementById("previewOpenEnvelopeBtn").addEventListener("click", () => {
+      triggerOpenEnvelope();
+    });
+
+    previewToggleScrollBtn.addEventListener("click", () => {
+      const activeScrollId = getActiveScrollSceneId();
+      if (!activeScrollId) return;
+      const ctrl = scrollControllers[activeScrollId];
+      if (ctrl.paused) startAutoScroll(activeScrollId, false);
+      else { ctrl.paused = true; stopAutoScroll(activeScrollId); }
+      syncPreviewDockState(activeScrollId);
+    });
+
+    document.getElementById("previewReplayScrollBtn").addEventListener("click", () => {
+      const activeScrollId = getActiveScrollSceneId();
+      if (!activeScrollId) return;
+      startAutoScroll(activeScrollId, true);
+      syncPreviewDockState(activeScrollId);
+    });
+
+    document.getElementById("previewSwitchModeBtn").addEventListener("click", () => {
+      previewDock.classList.remove("show");
+      modeOverlay.classList.remove("hidden");
+    });
+
+    document.getElementById("chooseDisplayBtn").addEventListener("click", () => {
+      previewDock.classList.remove("show");
+      document.body.classList.add("display-only");
+      enterFullscreen();
+      modeOverlay.classList.add("hidden");
+      displayBadge.classList.add("show");
+      displayBadgeText.textContent = `PIN HP: ${CONNECT_PIN} (menunggu...)`;
+
+      peer = new Peer(PEER_PREFIX + CONNECT_PIN);
+      peer.on("open", () => { displayBadgeText.textContent = `PIN HP: ${CONNECT_PIN}`; });
+      peer.on("connection", conn => {
+        activeConn = conn;
+        displayStatusDot.classList.add("connected");
+        displayBadgeText.textContent = `PIN HP: ${CONNECT_PIN} • Terhubung`;
+        conn.on("open", () => { startAutoBacksound(); });
+        startAutoBacksound();
+        conn.on("data", data => {
+          if (musicStarted && !musicMuted) ensureKeepAlive();
+          if (data.type === "go") playTransitionAndGo(data.scene, data.emblem || "🌹");
+          if (data.type === "action") {
+            if (data.action === "openEnvelope") triggerOpenEnvelope();
+            if (data.action === "playCinemaVideo") playCinemaVideoSequence();
+            if (data.action === "toggleScroll") {
+              const activeScrollId = getActiveScrollSceneId();
+              if (activeScrollId) {
+                const ctrl = scrollControllers[activeScrollId];
+                if (ctrl.paused) startAutoScroll(activeScrollId, false);
+                else { ctrl.paused = true; stopAutoScroll(activeScrollId); }
+              }
+            }
+            if (data.action === "replayScroll") {
+              const activeScrollId = getActiveScrollSceneId();
+              if (activeScrollId) startAutoScroll(activeScrollId, true);
+            }
+          }
+        });
+        conn.on("close", () => {
+          displayStatusDot.classList.remove("connected");
+          displayBadgeText.textContent = `PIN HP: ${CONNECT_PIN} (terputus)`;
+        });
+      });
+      peer.on("error", () => { displayBadgeText.textContent = "Gagal koneksi PeerJS (cek internet)"; });
+    });
+
+    document.getElementById("chooseRemoteBtn").addEventListener("click", () => {
+      roomCodeInput.value = CONNECT_PIN;
+      modeOverlay.classList.add("hidden");
+      remoteJoinOverlay.classList.remove("hidden");
+    });
+
+    document.getElementById("backToModeBtn").addEventListener("click", () => {
+      remoteJoinOverlay.classList.add("hidden");
+      modeOverlay.classList.remove("hidden");
+    });
+
+    document.getElementById("connectRemoteBtn").addEventListener("click", () => {
+      const code = roomCodeInput.value.trim();
+      if (code !== CONNECT_PIN) {
+        remoteJoinStatus.textContent = `PIN harus ${CONNECT_PIN}.`;
+        return;
+      }
+      remoteJoinStatus.textContent = "Menghubungkan...";
+      peer = new Peer();
+      peer.on("open", () => {
+        const conn = peer.connect(PEER_PREFIX + code);
+        activeConn = conn;
+        conn.on("open", () => {
+          remoteJoinOverlay.classList.add("hidden");
+          remoteControlOverlay.classList.remove("hidden");
+          currentRemoteStep = 0;
+          renderRemoteStep();
+          conn.on("data", data => {
+            if (data.type === "videoState") {
+              if (data.state === "playing") {
+                currentRemoteStep = 5;
+                renderRemoteStep();
+                setRemoteVideoLock(true);
+              } else if (data.state === "ended") {
+                setRemoteVideoLock(false);
+                currentRemoteStep = 6;
+                renderRemoteStep();
+              }
+            }
+          });
+        });
+        conn.on("close", () => {
+          document.getElementById("remoteConnText").textContent = "Terputus";
+          document.getElementById("remoteConnDot").classList.remove("connected");
+        });
+      });
+      peer.on("error", () => { remoteJoinStatus.textContent = "Tidak bisa terhubung. Pastikan laptop sudah buka dengan PIN 010126."; });
+    });
+
+    remoteNextBtn.addEventListener("click", () => {
+      const step = REMOTE_STEPS[currentRemoteStep];
+      if (step.nextAction === "openEnvelope") {
+        sendRemoteCommand({ type: "action", action: "openEnvelope" });
+        currentRemoteStep = 1;
+      } else if (step.nextAction === "playCinemaVideo") {
+        sendRemoteCommand({ type: "action", action: "playCinemaVideo" });
+        currentRemoteStep = 5;
+        renderRemoteStep();
+        setRemoteVideoLock(true);
+        return;
+      } else if (currentRemoteStep < REMOTE_STEPS.length - 1) {
+        currentRemoteStep += 1;
+        const nextStep = REMOTE_STEPS[currentRemoteStep];
+        sendRemoteCommand({ type: "go", scene: nextStep.scene, emblem: nextStep.emblem });
+      } else {
+        currentRemoteStep = 0;
+        sendRemoteCommand({ type: "go", scene: REMOTE_STEPS[0].scene, emblem: REMOTE_STEPS[0].emblem });
+      }
+      renderRemoteStep();
+    });
+
+    remotePrevBtn.addEventListener("click", () => {
+      if (currentRemoteStep > 0) {
+        currentRemoteStep -= 1;
+        const prevStep = REMOTE_STEPS[currentRemoteStep];
+        sendRemoteCommand({ type: "go", scene: prevStep.scene, emblem: prevStep.emblem });
+        renderRemoteStep();
+      }
+    });
+
+    remotePauseScrollBtn.addEventListener("click", () => {
+      remoteScrollPaused = !remoteScrollPaused;
+      remotePauseScrollBtn.textContent = remoteScrollPaused ? "▶ Lanjut Scroll" : "⏸ Jeda Scroll";
+      sendRemoteCommand({ type: "action", action: "toggleScroll" });
+    });
+
+    remoteReplayScrollBtn.addEventListener("click", () => {
+      remoteScrollPaused = false;
+      remotePauseScrollBtn.textContent = "⏸ Jeda Scroll";
+      sendRemoteCommand({ type: "action", action: "replayScroll" });
+    });
+  </script>
+</body>
+</html>
