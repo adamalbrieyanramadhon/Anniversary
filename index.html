@@ -898,23 +898,23 @@
           "aku sayang kamu, dan aku pengin kita selalu bisa bikin kenangan indah bareng, walau cuma hal-hal kecil yang kadang nggak ada orang lain yang ngerti."
         ],
         polaroids: [
-          { type: "image", src: "Land3.jpg", fallbacks: ["Land3.JPG", "land3.jpg"], rotate: "" },
-          { type: "image", src: "Land4.jpg", fallbacks: ["Land4.JPG", "land4.jpg"], rotate: "" },
-          { type: "image", src: "Land5_2.jpeg", fallbacks: ["Land5.jpeg", "Land5_2.jpg", "Land5.jpg"], rotate: "" },
-          { type: "image", src: "Land6.jpg", fallbacks: ["Land6.JPG", "land6.jpg", "Land6.jpeg", "Land6.png"], rotate: "" },
+          { type: "image", src: "Land3.JPG", fallbacks: ["Land3.jpg", "land3.jpg"], rotate: "" },
+          { type: "image", src: "Land4.JPG", fallbacks: ["Land4.jpg", "land4.jpg"], rotate: "" },
+          { type: "image", src: "Land5.jpeg", fallbacks: ["Land5_2.jpeg", "Land5.jpg", "Land5.JPG"], rotate: "" },
+          { type: "image", src: "Land6.jpeg", fallbacks: ["Land6.jpg", "Land6.JPG", "Land6.png"], rotate: "" },
           { type: "video", src: "Land1.mp4", fallbacks: ["Land1.MP4", "land1.mp4"], rotate: "" },
           { type: "video", src: "Land2.MP4", fallbacks: ["Land2.mp4", "land2.MP4"], rotate: "" }
         ],
         portraits: [
           { type: "image", src: "poret1.jpg", fallbacks: ["poret1.JPG", "poret1.jpeg", "poret1.png"], rotate: "" },
-          { type: "image", src: "poret2.jpg", fallbacks: ["poret2.PNG", "poret2.jpeg", "poret2.JPEG", "poret2.png"], rotate: "" },
-          { type: "image", src: "poret3.jpg", fallbacks: ["poret3.JPG", "poret3.jpeg", "poret3.png"], rotate: "" },
-          { type: "image", src: "poret4.jpg", fallbacks: ["poret4.JPG", "poret4.jpeg", "poret4.png"], rotate: "" },
+          { type: "image", src: "poret2.PNG", fallbacks: ["poret2.jpg", "poret2.jpeg", "poret2.png"], rotate: "" },
+          { type: "image", src: "poret3.JPG", fallbacks: ["poret3.jpg", "poret3.jpeg", "poret3.png"], rotate: "" },
+          { type: "image", src: "poret4.JPG", fallbacks: ["poret4.jpg", "poret4.jpeg", "poret4.png"], rotate: "" },
           { type: "image", src: "poret5.JPG", fallbacks: ["poret5.jpg", "poret5.jpeg", "poret5.png"], rotate: "" },
-          { type: "image", src: "poret6.jpg", fallbacks: ["poret6.JPG", "poret6.jpeg", "poret6.png"], rotate: "" },
-          { type: "image", src: "poret7.jpg", fallbacks: ["poret7.JPG", "poret7.jpeg", "poret7.png"], rotate: "" },
+          { type: "image", src: "poret6.jpeg", fallbacks: ["poret6.jpg", "poret6.JPG", "poret6.png"], rotate: "" },
+          { type: "image", src: "poret7.jpeg", fallbacks: ["poret7.jpg", "poret7.JPG", "poret7.png"], rotate: "" },
           { type: "image", src: "poret8.jpg", fallbacks: ["poret8.JPG", "poret8.jpeg", "poret8.png"], rotate: "" },
-          { type: "image", src: "poret9.jpg", fallbacks: ["poret9.JPG", "poret9.jpeg", "poret9.png"], rotate: "" }
+          { type: "image", src: "poret9.jpeg", fallbacks: ["poret9.jpg", "poret9.JPG", "poret9.png"], rotate: "" }
         ]
       },
       memoryVideo: {
@@ -1101,7 +1101,7 @@
 
     const videoContainer = document.getElementById("videoContainer");
     videoContainer.innerHTML = `
-      <video id="memoryVideoPlayer" src="${encodeURI(CONFIG.memoryVideo.src)}" preload="metadata" playsinline></video>
+      <video id="memoryVideoPlayer" src="${CONFIG.memoryVideo.src}" preload="metadata" playsinline controls></video>
       <div class="video-play-overlay" id="videoPlayOverlay">
         <div class="video-play-circle">▶</div>
         <span>Putar Fullscreen & Buka Tirai</span>
@@ -1303,7 +1303,7 @@
     function playCinemaVideoSequence() {
       if (cinemaPlaying) return; cinemaPlaying = true; showScene("scene-video"); document.body.classList.add("video-cinema-active");
       setBacksoundVolume(0.16); setRemoteVideoLock(true); notifyRemoteVideoState("playing");
-      cinemaMediaSlot.innerHTML = `<video id="cinemaVideoPlayer" src="${encodeURI(CONFIG.memoryVideo.src)}" playsinline preload="auto"></video>`;
+      cinemaMediaSlot.innerHTML = `<video id="cinemaVideoPlayer" src="${CONFIG.memoryVideo.src}" playsinline preload="metadata" controls></video>`;
       const cinemaVid = document.getElementById("cinemaVideoPlayer");
       cinemaStage.classList.remove("zooming", "fullscreen-ready", "curtain-open"); cinemaCaption.classList.remove("fade-out");
       cinemaCaption.textContent = "Zoom ke layar penuh & membuka tirai..."; cinemaStage.classList.add("active"); cinemaStage.setAttribute("aria-hidden", "false");
