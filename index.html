@@ -444,6 +444,7 @@
     .cinema-stage.curtain-open .curtain-right { transform: translateX(102%); }
     .cinema-caption { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); z-index: 8; padding: 8px 18px; border-radius: 999px; background: rgba(20, 2, 3, 0.72); border: 1px solid rgba(217, 180, 91, 0.4); color: var(--cream); font-family: 'Poppins', sans-serif; font-size: 0.76rem; letter-spacing: 0.1em; opacity: 1; transition: opacity 0.6s ease; pointer-events: none; }
     .cinema-caption.fade-out { opacity: 0; }
+    .cinema-exit-btn { position: fixed; top: 20px; right: 20px; z-index: 10; }
 
     /* 7. FINALE */
     .finale-scene { background-size: cover; background-position: center; text-align: center; padding: 40px 20px; }
@@ -518,6 +519,7 @@
 
   <!-- CINEMA ZOOM + TIRAI FULLSCREEN -->
   <div class="cinema-stage" id="cinemaStage" aria-hidden="true">
+    <button class="btn btn-primary cinema-exit-btn" id="cinemaExitBtn" type="button">Selesai &amp; Lanjut Finale →</button>
     <div class="cinema-viewport" id="cinemaViewport">
       <div class="cinema-curtain" id="cinemaCurtain">
         <div class="curtain-panel curtain-left"></div>
@@ -597,7 +599,7 @@
       </div>
 
       <div class="remote-video-lock-note" id="remoteVideoLockNote">
-        🎬 Video sedang diputar di laptop... Tombol navigasi disembunyikan sementara dan akan muncul otomatis setelah video selesai.
+        🎬 Video YouTube sedang diputar di laptop... Kalau sudah selesai, tekan tombol di bawah untuk lanjut ke Finale.
       </div>
 
       <div class="remote-photo-preview" id="remotePhotoPreview">
@@ -918,9 +920,8 @@
         ]
       },
       memoryVideo: {
-        type: "mp4",
-        src: "https://github.com/adamalbrieyanramadhon/Anniversary/releases/download/v1.0/Kenangan1.mp4",
-        fallbackDurationSec: 8,
+        type: "youtube",
+        youtubeId: "U8rPgVc7MMs",
         note: "Potongan kecil momen kita yang selalu pengin aku simpan selamanya."
       },
       finale: {
@@ -948,7 +949,7 @@
       { scene: "scene-flowers", icon: "🌹", emblem: "🌹", title: "Flowers", desc: "Animasi buket mawar merah & putih mekar perlahan di layar laptop.", nextLabel: "Lanjut ke Message →" },
       { scene: "scene-message", icon: "📜", emblem: "📜", title: "Message", desc: "Laptop otomatis scroll surat perlahan. Gunakan kontrol di bawah jika perlu.", nextLabel: "Lanjut ke Memories →" },
       { scene: "scene-memories", icon: "📸", emblem: "📸", title: "Memories", desc: "Teks atas, 6 landscape (foto & video), dan 9 potrait + auto-scroll aktif.", nextLabel: "Putar Video Kenangan →", nextAction: "playCinemaVideo" },
-      { scene: "scene-video", icon: "🎬", emblem: "🎬", title: "Video Kenangan", desc: "Video sedang diputar fullscreen di laptop. Tombol next muncul otomatis setelah selesai.", nextLabel: "Tampilkan Finale →" },
+      { scene: "scene-video", icon: "🎬", emblem: "🎬", title: "Video Kenangan", desc: "Video YouTube sedang diputar fullscreen di laptop. Tekan tombol di bawah untuk lanjut ke Finale.", nextLabel: "Lanjut ke Finale →", nextAction: "finishVideoToFinale" },
       { scene: "scene-finale", icon: "✨", emblem: "❤", title: "Finale", desc: "Halaman penutup Happy Anniversary sedang tampil di laptop.", nextLabel: "Buka Photobooth →" },
       { scene: "scene-photobooth", icon: "📷", emblem: "📷", title: "Photobooth", desc: "Atur bingkai, efek, jepret foto, atau rekam video kamera laptop dari HP.", nextLabel: "↻ Ulang dari Awal" }
     ];
@@ -1099,12 +1100,29 @@
     }
     renderMemoriesSketchLayout();
 
+    function buildYoutubeEmbedUrl(videoId, autoplay = false) {
+      const params = new URLSearchParams({
+        rel: "0",
+        modestbranding: "1",
+        playsinline: "1",
+        enablejsapi: "1"
+      });
+      if (autoplay) params.set("autoplay", "1");
+      return `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?${params.toString()}`;
+    }
+
     const videoContainer = document.getElementById("videoContainer");
     videoContainer.innerHTML = `
-      <video id="memoryVideoPlayer" src="${CONFIG.memoryVideo.src}" preload="metadata" playsinline controls></video>
+      <iframe
+        id="memoryYoutubePreview"
+        src="${buildYoutubeEmbedUrl(CONFIG.memoryVideo.youtubeId, false)}"
+        title="Anniversary 1 Tahun"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowfullscreen
+      ></iframe>
       <div class="video-play-overlay" id="videoPlayOverlay">
         <div class="video-play-circle">▶</div>
-        <span>Putar Fullscreen & Buka Tirai</span>
+        <span>Putar Fullscreen &amp; Buka Tirai</span>
       </div>
     `;
     document.getElementById("videoNote").textContent = CONFIG.memoryVideo.note;
@@ -1280,44 +1298,44 @@
       previewToggleScrollBtn.textContent = ctrl && ctrl.paused ? "▶ Scroll" : "⏸ Scroll";
     }
 
-    // CINEMA VIDEO ZOOM + TIRAI + LOCK REMOTE
-    const cinemaStage = document.getElementById("cinemaStage"), cinemaMediaSlot = document.getElementById("cinemaMediaSlot"), cinemaCaption = document.getElementById("cinemaCaption");
-    let cinemaPlaying = false, cinemaFallbackTimer = null, cinemaOpenTimer = null, cinemaPlayTimer = null;
-    function setRemoteVideoLock(locked) {
+    // CINEMA VIDEO ZOOM + TIRAI + YOUTUBE EMBED
+    const cinemaStage = document.getElementById("cinemaStage"), cinemaMediaSlot = document.getElementById("cinemaMediaSlot"), cinemaCaption = document.getElementById("cinemaCaption"), cinemaExitBtn = document.getElementById("cinemaExitBtn");
+    let cinemaPlaying = false, cinemaOpenTimer = null;
+    function setRemoteVideoMode(activeVideo) {
       const nextBtn = document.getElementById("remoteNextBtn"), footerNav = document.getElementById("remoteFooterNav"), lockNote = document.getElementById("remoteVideoLockNote");
       if (!nextBtn || !footerNav || !lockNote) return;
-      nextBtn.classList.toggle("hidden-during-video", locked); footerNav.classList.toggle("hidden-during-video", locked); lockNote.classList.toggle("show", locked);
+      footerNav.classList.toggle("hidden-during-video", activeVideo);
+      lockNote.classList.toggle("show", activeVideo);
+      if (activeVideo) nextBtn.textContent = "Lanjut ke Finale →";
     }
     function notifyRemoteVideoState(state) { if (activeConn && activeConn.open) activeConn.send({ type: "videoState", state }); }
     function closeCinemaStage(goNextAfter = false) {
-      if (cinemaFallbackTimer) { clearTimeout(cinemaFallbackTimer); cinemaFallbackTimer = null; }
       if (cinemaOpenTimer) { clearTimeout(cinemaOpenTimer); cinemaOpenTimer = null; }
-      if (cinemaPlayTimer) { clearTimeout(cinemaPlayTimer); cinemaPlayTimer = null; }
-      const vid = cinemaMediaSlot.querySelector("video"); if (vid) vid.pause();
+      cinemaMediaSlot.innerHTML = "";
       cinemaStage.classList.remove("active", "zooming", "fullscreen-ready", "curtain-open"); cinemaStage.setAttribute("aria-hidden", "true");
       document.body.classList.remove("video-cinema-active"); cinemaPlaying = false;
       if (musicStarted && !musicMuted) setBacksoundVolume(0.72);
-      setRemoteVideoLock(false); notifyRemoteVideoState("ended");
+      setRemoteVideoMode(false); notifyRemoteVideoState("ended");
       if (goNextAfter) { currentRemoteStep = 6; renderRemoteStep(); playTransitionAndGo("scene-finale", "❤"); }
     }
+    cinemaExitBtn.addEventListener("click", () => closeCinemaStage(true));
+
     function playCinemaVideoSequence() {
       if (cinemaPlaying) return; cinemaPlaying = true; showScene("scene-video"); document.body.classList.add("video-cinema-active");
-      setBacksoundVolume(0.16); setRemoteVideoLock(true); notifyRemoteVideoState("playing");
-      cinemaMediaSlot.innerHTML = `<video id="cinemaVideoPlayer" src="${CONFIG.memoryVideo.src}" playsinline preload="metadata" controls></video>`;
-      const cinemaVid = document.getElementById("cinemaVideoPlayer");
+      setBacksoundVolume(0.14); setRemoteVideoMode(true); notifyRemoteVideoState("playing");
+      cinemaMediaSlot.innerHTML = `
+        <iframe
+          id="cinemaYoutubePlayer"
+          src="${buildYoutubeEmbedUrl(CONFIG.memoryVideo.youtubeId, true)}"
+          title="Anniversary 1 Tahun"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen
+        ></iframe>
+      `;
       cinemaStage.classList.remove("zooming", "fullscreen-ready", "curtain-open"); cinemaCaption.classList.remove("fade-out");
       cinemaCaption.textContent = "Zoom ke layar penuh & membuka tirai..."; cinemaStage.classList.add("active"); cinemaStage.setAttribute("aria-hidden", "false");
       requestAnimationFrame(() => requestAnimationFrame(() => { cinemaStage.classList.add("zooming"); cinemaStage.classList.add("curtain-open"); }));
-      const onVideoFinished = () => closeCinemaStage(true);
-      if (cinemaVid) {
-        cinemaVid.addEventListener("ended", onVideoFinished, { once: true });
-        cinemaVid.addEventListener("error", () => { cinemaFallbackTimer = setTimeout(onVideoFinished, CONFIG.memoryVideo.fallbackDurationSec * 1000); }, { once: true });
-      }
       cinemaOpenTimer = setTimeout(() => { cinemaStage.classList.add("fullscreen-ready"); cinemaCaption.classList.add("fade-out"); }, 2150);
-      cinemaPlayTimer = setTimeout(() => {
-        if (!cinemaVid) { cinemaFallbackTimer = setTimeout(onVideoFinished, CONFIG.memoryVideo.fallbackDurationSec * 1000); return; }
-        cinemaVid.play().catch(() => { cinemaFallbackTimer = setTimeout(onVideoFinished, CONFIG.memoryVideo.fallbackDurationSec * 1000); });
-      }, 2250);
     }
 
     // PHOTOBOOTH + BINGKAI INDAH + REKAM VIDEO
@@ -1583,7 +1601,6 @@
     function showScene(id) {
       stopAllAutoScroll();
       if (id !== "scene-video" && cinemaPlaying) closeCinemaStage(false);
-      const vid = document.getElementById("memoryVideoPlayer"); if (vid && id !== "scene-video") vid.pause();
       if (id === "scene-message" && CONFIG.message.video && messageVideo.style.display !== "none") {
         messageVideo.currentTime = 0;
         messageVideo.play().catch(() => {});
@@ -1680,6 +1697,7 @@
           if (data.type === "action") {
             if (data.action === "openEnvelope") triggerOpenEnvelope();
             if (data.action === "playCinemaVideo") playCinemaVideoSequence();
+            if (data.action === "finishVideoToFinale") closeCinemaStage(true);
             if (data.action === "snapPhoto") runPhotoboothCountdownAndSnap(true);
             if (data.action === "toggleRecord") toggleRecordingVideo();
             if (data.action === "savePhoto") savePhotoToLaptop(lastCapturedDataUrl);
@@ -1707,8 +1725,8 @@
           remoteJoinOverlay.classList.add("hidden"); remoteControlOverlay.classList.remove("hidden"); currentRemoteStep = 0; renderRemoteStep();
           conn.on("data", data => {
             if (data.type === "videoState") {
-              if (data.state === "playing") { currentRemoteStep = 5; renderRemoteStep(); setRemoteVideoLock(true); }
-              else if (data.state === "ended") { setRemoteVideoLock(false); currentRemoteStep = 6; renderRemoteStep(); }
+              if (data.state === "playing") { currentRemoteStep = 5; renderRemoteStep(); setRemoteVideoMode(true); }
+              else if (data.state === "ended") { setRemoteVideoMode(false); currentRemoteStep = 6; renderRemoteStep(); }
             }
             if (data.type === "photoResult" && data.image) { remotePhotoImg.src = data.image; remotePhotoPreview.classList.add("show"); }
             if (data.type === "recState") {
@@ -1728,7 +1746,8 @@
     remoteNextBtn.addEventListener("click", () => {
       const step = REMOTE_STEPS[currentRemoteStep];
       if (step.nextAction === "openEnvelope") { sendRemoteCommand({ type: "action", action: "openEnvelope" }); currentRemoteStep = 1; }
-      else if (step.nextAction === "playCinemaVideo") { sendRemoteCommand({ type: "action", action: "playCinemaVideo" }); currentRemoteStep = 5; renderRemoteStep(); setRemoteVideoLock(true); return; }
+      else if (step.nextAction === "playCinemaVideo") { sendRemoteCommand({ type: "action", action: "playCinemaVideo" }); currentRemoteStep = 5; renderRemoteStep(); setRemoteVideoMode(true); return; }
+      else if (step.nextAction === "finishVideoToFinale") { sendRemoteCommand({ type: "action", action: "finishVideoToFinale" }); currentRemoteStep = 6; }
       else if (currentRemoteStep < REMOTE_STEPS.length - 1) { currentRemoteStep += 1; const nextStep = REMOTE_STEPS[currentRemoteStep]; sendRemoteCommand({ type: "go", scene: nextStep.scene, emblem: nextStep.emblem }); }
       else { currentRemoteStep = 0; sendRemoteCommand({ type: "go", scene: REMOTE_STEPS[0].scene, emblem: REMOTE_STEPS[0].emblem }); }
       renderRemoteStep();
